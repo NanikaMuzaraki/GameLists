@@ -1,6 +1,6 @@
 # Handoff notes
 
-Written 21 December 2026, to continue this work on another PC with Claude Code. This file is public, like the rest of the repo: keep private details out of it.
+Last updated 21 December 2026. Use it to continue this work on another PC with Claude Code. This file is public, like the rest of the repo: keep private details out of it.
 
 ## Start here on the other PC
 
@@ -51,6 +51,7 @@ All of this is pushed. Checks passed for public and private rooms, the player li
 - Multiplayer is optional. Solo play must keep working.
 - Keep each game's look, and use original designs only.
 - The owner commits and pushes. Ask before doing either.
+- Update this file at the end of every task on any of the three games: the date at the top, Done, Next, and any new technical notes. Run `git pull` first, so changes from the other PC are not lost.
 
 ## Technical notes
 
