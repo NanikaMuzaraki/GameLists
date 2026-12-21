@@ -11,7 +11,7 @@
 
   // Only the host changes this. Everyone else holds a copy.
   // term goes up each time the host changes, rev each time the host changes something.
-  const blank = () => ({ host: '', term: 0, rev: 0, game: '', status: 'lobby', match: 0, order: [] });
+  const blank = () => ({ host: '', term: 0, rev: 0, game: '', status: 'lobby', match: 0, open: false, order: [] });   // open: a public room, shown in the list
 
   let room = null, phase = 'idle', me = '', code = '', state = blank(), visit = 0;
   let send = {}, leaving = Promise.resolve(), getSockets = () => ({}), poll = 0, electTimer = 0, waitTimer = 0, unanswered = false;
@@ -45,9 +45,10 @@
   }
   const invite = () => (location.protocol === 'file:' ? SITE : location.origin + location.pathname) + '?room=' + code;
 
-  async function enter(c, create) {
+  async function enter(c, create, open = false) {
     if (phase !== 'idle') return;
     const mine = ++visit;
+    OpenRooms.look(false);
     phase = 'opening'; code = c; note(create ? 'Opening the room…' : `Joining room ${c}…`); render();
     let r;
     try {
@@ -55,6 +56,10 @@
       const lib = await import(CDN);
       if (mine !== visit) return;
       getSockets = lib.getRelaySockets || getSockets;
+      // A new identity for every visit. Otherwise someone who leaves and comes back answers connection offers that were
+      // meant for their last visit, and can wait a minute or more to be connected.
+      await lib.clearUserIdentity(APP_ID);
+      if (mine !== visit) return;
       // Some home networks refuse a direct link between two players. scale() then passes their messages through
       // someone both can reach. Without it, only the host would see everyone.
       r = lib.joinRoom({ appId: APP_ID, identity: 'none', maxUsers: MAX_PLAYERS, use: [lib.scale()] }, c);
@@ -68,7 +73,7 @@
       return;
     }
     phase = 'open'; setAddress(c); poll = setInterval(signal, 2000);
-    if (create) { claim(); note('Room open. Send the invite link to your friends.'); }
+    if (create) { state.open = open; claim(); note(open ? 'Public room open. Anyone can join it, and you can still send the invite link.' : 'Private room open. Send the invite link to your friends.'); }
     else if (!state.host) {
       note('Looking for the other players…');
       let saved = null;
@@ -76,7 +81,7 @@
       const wasHost = saved?.code === c;    // this tab hosted the room and was refreshed
       waitTimer = setTimeout(() => {
         if (state.host) return;
-        if (wasHost) { state = { ...state, term: Number(saved.term) || 0, match: Number(saved.match) || 0, game: String(saved.game || '') }; claim(); note('You are hosting again.'); return; }
+        if (wasHost) { state = { ...state, term: Number(saved.term) || 0, match: Number(saved.match) || 0, game: String(saved.game || ''), open: saved.open === true }; claim(); note('You are hosting again.'); return; }
         unanswered = true; note('No host has answered yet. Check the code, keep waiting, or host this room yourself.', true); render();
       }, wasHost ? 8000 : 20000);
     }
@@ -88,7 +93,7 @@
     clearInterval(poll); clearTimeout(electTimer); clearTimeout(waitTimer);
     if (room) leaving = room.leave().catch(() => {});
     room = null; phase = 'idle'; me = ''; code = ''; state = blank(); send = {}; people.clear(); unanswered = false;
-    store(sessionStorage, HOST_KEY, null); setAddress('');
+    store(sessionStorage, HOST_KEY, null); setAddress(''); advertise();
     note(message, bad); render(); draw(); label();
   }
 
@@ -153,7 +158,7 @@
   }
   function publish(before) {
     send.state.send(state);
-    store(sessionStorage, HOST_KEY, JSON.stringify({ code, term: state.term, match: state.match, game: state.game }));
+    store(sessionStorage, HOST_KEY, JSON.stringify({ code, term: state.term, match: state.match, game: state.game, open: state.open }));
     apply(before);
   }
   function receive(d, from) {
@@ -162,7 +167,7 @@
     if (!newer) { if (isHost()) send.state.send(state, from); return; }   // tell an outdated host who is in charge
     clearTimeout(electTimer); clearTimeout(waitTimer); unanswered = false;
     const before = state;
-    state = { host: d.host, term: d.term, rev: d.rev, match: d.match, game: d.game.slice(0, 300), status: d.status === 'playing' ? 'playing' : 'lobby', order: d.order.filter(x => typeof x === 'string').slice(0, 32) };
+    state = { host: d.host, term: d.term, rev: d.rev, match: d.match, game: d.game.slice(0, 300), status: d.status === 'playing' ? 'playing' : 'lobby', open: d.open === true, order: d.order.filter(x => typeof x === 'string').slice(0, 32) };
     if (before.host !== state.host) {
       if (before.host === me) store(sessionStorage, HOST_KEY, null);
       note(before.host ? `${nameOf(state.host)} is now the host.` : 'You are in the room.');
@@ -183,7 +188,11 @@
     const joined = !!before.host || isHost();     // someone arriving mid-match gets a button instead of being thrown in
     if (state.status === 'playing' && state.match !== before.match && joined) launch();
     else if (state.status === 'lobby' && before.status === 'playing' && playing) { location.hash = ''; note('The host ended the match.'); }
-    render(); draw(); label();
+    render(); draw(); label(); advertise();
+  }
+  // The host keeps the list of open rooms up to date. See open-rooms.js.
+  function advertise() {
+    OpenRooms.announce(isHost() && state.open ? { code, name, game: state.game, playing: state.status === 'playing', count: people.size + 1, max: MAX_PLAYERS } : null);
   }
   function launch() {
     if (!chosen()) { note('Your page is out of date and does not have this game. Refresh the page.', true); return; }
@@ -203,11 +212,13 @@
   function render() {
     const open = phase !== 'idle', host = isHost(), g = chosen(), live = state.status === 'playing';
     const crowded = !!g?.maxPlayers && people.size + 1 > g.maxPlayers;
-    $('roomDoor').hidden = open; $('roomInside').hidden = !open;
+    $('roomDoor').hidden = open; $('roomInside').hidden = !open; renderOpen();
     if (!open) return;
     $('roomCode').textContent = code; signal();
     $('copyLink').disabled = !inRoom(); $('shareLink').hidden = !navigator.share || !inRoom();
     $('takeOver').hidden = !unanswered;
+    $('accessText').textContent = state.open ? 'Public: anyone can find and join.' : 'Private: only with the code or link.';
+    $('accessSwitch').hidden = !host; $('accessSwitch').textContent = state.open ? 'Make private' : 'Make public';
 
     const ids = me ? roster() : [];
     $('count').textContent = `${ids.length} of ${MAX_PLAYERS}`;
@@ -231,6 +242,20 @@
     $('start').hidden = !host || live; $('start').disabled = !g || crowded;
     $('rejoin').hidden = !live || !g; $('endMatch').hidden = !host || !live;
   }
+  function renderOpen() {
+    const on = OpenRooms.looking() && phase === 'idle', list = on ? OpenRooms.list() : [];
+    $('findRooms').textContent = on ? 'Hide public rooms' : 'Public rooms'; $('findRooms').setAttribute('aria-expanded', on);
+    $('openRooms').hidden = !on; if (!on) return;
+    $('openNote').textContent = list.length ? '' : { failed: 'The list could not be reached. Check your internet connection and try again.', ready: 'No public rooms right now. Create one and it shows up here for others.', searching: 'Looking for public rooms…' }[OpenRooms.status()];
+    const had = document.activeElement?.dataset?.code;
+    $('openList').replaceChildren(...list.map(r => {
+      const li = el('li'), g = library().find(x => x.play && idOf(x) === r.game), full = r.count >= r.max, words = el('div', 'openWords');
+      words.append(el('span', 'who', `${r.name}’s room`), el('span', 'where', `${g ? g.name : 'No game picked yet'}${r.playing ? ', match in progress' : ''}`));
+      const b = button(full ? 'Full' : 'Join', full ? `${r.name}’s room is full` : `Join ${r.name}’s room`, () => enter(r.code, false)); b.disabled = full; b.dataset.code = r.code;
+      li.append(words, el('span', 'port', `${r.count} of ${r.max}`), b); return li;
+    }));
+    if (had) $('openList').querySelector(`[data-code="${had}"]`)?.focus({ preventScroll: true });
+  }
   function label() {
     $('back').textContent = inRoom() ? 'Back to lobby' : 'Back to games';
     if (!playing) $('playNote').textContent = '';
@@ -240,7 +265,10 @@
   function init() {
     name = cleanName(recall(localStorage, NAME_KEY)) || 'Player ' + (1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
     $('myName').value = name;
-    $('myName').onchange = () => { name = cleanName($('myName').value) || name; $('myName').value = name; store(localStorage, NAME_KEY, name); hello(); render(); };
+    $('myName').onchange = () => { name = cleanName($('myName').value) || name; $('myName').value = name; store(localStorage, NAME_KEY, name); hello(); render(); advertise(); };
+    $('accessSwitch').onclick = () => { change({ open: !state.open }); note(state.open ? 'The room is public now.' : 'The room is private now.'); };
+    $('createPublic').onclick = () => enter(newCode(), true, true);
+    $('findRooms').onclick = () => { OpenRooms.look(!OpenRooms.looking(), renderOpen); };
     $('create').onclick = () => enter(newCode(), true);
     $('joinForm').onsubmit = e => {
       e.preventDefault();

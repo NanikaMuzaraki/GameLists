@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Holder</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main id="shelf">
@@ -15,11 +15,17 @@
   <section id="lobby" aria-label="Play with friends">
     <div id="roomDoor">
       <h2>Play with friends</h2>
-      <button id="create" type="button" class="primary">Create room</button>
+      <button id="createPublic" type="button" class="primary" title="Anyone can find and join it under Public rooms">Create public room</button>
+      <button id="create" type="button" class="primary" title="Only people with the code or invite link can join">Create private room</button>
       <form id="joinForm">
         <input id="joinCode" type="text" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
         <button>Join room</button>
       </form>
+      <button id="findRooms" type="button" aria-expanded="false" aria-controls="openRooms">Public rooms</button>
+      <div id="openRooms" hidden>
+        <p id="openNote" role="status"></p>
+        <ol id="openList"></ol>
+      </div>
     </div>
     <div id="roomInside" hidden>
       <div id="roomCard">
@@ -31,6 +37,7 @@
           <button id="shareLink" type="button" hidden>Share</button>
           <button id="leave" type="button">Leave room</button>
         </div>
+        <p id="access"><span id="accessText"></span> <button id="accessSwitch" type="button" class="small"></button></p>
       </div>
       <div id="roomPeople">
         <h2>Players <span id="count"></span></h2>
@@ -94,9 +101,10 @@
     </div>
   </form>
 </dialog>
-<!-- games.js is always fetched fresh. After changing app.js, lobby.js or style.css, raise their ?v= number so browsers drop the old copy. -->
+<!-- games.js is always fetched fresh. After changing app.js, lobby.js, open-rooms.js or style.css, raise their ?v= number so browsers drop the old copy. -->
 <script>document.write('<script src="games.js?t=' + Date.now() + '"><\/script>')</script>
-<script src="lobby.js?v=7"></script>
+<script src="open-rooms.js?v=1"></script>
+<script src="lobby.js?v=8"></script>
 <script src="app.js?v=5"></script>
 </body>
 </html>

@@ -5,10 +5,13 @@ A rack of browser games. Open `index.html`, or visit https://nanikamuzaraki.gith
 - `games.js`: the game list. Add a game here to show it to everyone.
 - `app.js`: the rack, search, adding games, and the player.
 - `lobby.js`: multiplayer rooms. Talks to `app.js` only through `window.Lobby`.
+- `open-rooms.js`: the list of public rooms.
 
 ## Rooms
 
 Rooms connect players' browsers directly with [Trystero](https://github.com/dmotz/trystero), so there is no server to run. The host picks a game and starts it for everyone. If the host disconnects, the next player in line takes over.
+
+A room is private or public. A private room can only be joined with its code or invite link. A public room also appears under **Public rooms** with the host's name, the game and the number of players. The host can switch at any time.
 
 A room does **not** synchronise gameplay. Without its own networking, a game opens for everyone but each person plays separately.
 

@@ -32,6 +32,14 @@ dialog :focus-visible{outline-color:var(--wall)}
 #joinForm{display:flex;gap:10px}
 #joinCode{width:150px}
 #joinCode:not(:placeholder-shown){text-transform:uppercase}
+#access{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:14px 0 0;font-size:14px}
+#openRooms{flex-basis:100%}
+#openNote{margin:4px 0 0}
+#openNote:empty{display:none}
+#openList{max-height:340px;margin:0;padding:0;overflow-y:auto;list-style:none}
+#openList li{display:flex;gap:14px;align-items:center;min-height:54px;padding:6px 4px;border-top:1px solid var(--well)}
+.openWords{display:grid;flex:1;min-width:0}
+#openList .small{min-height:38px;padding:4px 16px;font-size:15px}
 #roomInside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.25fr);gap:28px}
 #roomInside h2{margin-bottom:8px;font-size:16px}
 #roomInside .row{flex-wrap:wrap;margin-top:14px}
@@ -111,5 +119,5 @@ dialog button:not(.primary){background:#fffaf0}
 .danger{color:var(--bad)}
 
 @media(max-width:960px){#roomInside{grid-template-columns:minmax(0,1fr)}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature{grid-row:auto}.feature .slot{flex:none;aspect-ratio:4/3;min-height:0}}
-@media(max-width:600px){#roomDoor h2{width:100%}#create{width:100%}#joinForm{width:100%}#joinCode{flex:1;width:auto}main{padding:26px 14px 48px}header{margin-bottom:22px}h1 svg{height:auto;width:100%;max-width:300px}#search{width:100%}#grid{gap:12px}.holder{padding:10px 8px 2px}.cart{padding-inline:9px}.feature .cart{padding:26px 12px 18px}.feature .name{font-size:24px}.feature .about{font-size:15px}.feature .play{padding:9px 20px;font-size:16px}.vacant .game{min-height:130px}#playing{order:-1;flex-basis:100%}#player nav>*{font-size:14px;padding-inline:10px}dialog .row{flex-wrap:wrap}}
+@media(max-width:600px){#roomDoor h2{width:100%}#create,#createPublic,#findRooms{width:100%}#joinForm{width:100%}#joinCode{flex:1;width:auto}main{padding:26px 14px 48px}header{margin-bottom:22px}h1 svg{height:auto;width:100%;max-width:300px}#search{width:100%}#grid{gap:12px}.holder{padding:10px 8px 2px}.cart{padding-inline:9px}.feature .cart{padding:26px 12px 18px}.feature .name{font-size:24px}.feature .about{font-size:15px}.feature .play{padding:9px 20px;font-size:16px}.vacant .game{min-height:130px}#playing{order:-1;flex-basis:100%}#player nav>*{font-size:14px;padding-inline:10px}dialog .row{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.cart,.plus{transition:none}.arrive .cart{animation:none}}
