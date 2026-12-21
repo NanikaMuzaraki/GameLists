@@ -12,16 +12,8 @@
     <h1>Game Holder</h1>
     <input id="search" type="search" placeholder="Search games" aria-label="Search games" hidden>
   </header>
-  <form id="add">
-    <label for="link">Add a game</label>
-    <div class="row">
-      <input id="link" type="text" inputmode="url" placeholder="https://github.com/owner/game" autocomplete="off" spellcheck="false" required>
-      <button class="primary">Add game</button>
-    </div>
-    <p id="status" role="status"></p>
-  </form>
-  <ul id="grid"></ul>
-  <p id="empty"></p>
+  <p id="status" role="status"></p>
+  <ol id="grid"></ol>
 </main>
 
 <section id="player" aria-label="Game player" hidden>
@@ -34,6 +26,20 @@
   </nav>
   <div id="stage"></div>
 </section>
+
+<dialog id="adder" aria-labelledby="addTitle">
+  <form id="add">
+    <h2 id="addTitle">Add a game</h2>
+    <label>Game link <input id="link" type="text" inputmode="url" placeholder="https://owner.github.io/game/" autocomplete="off" spellcheck="false" required></label>
+    <p>Paste the game's own web address or its GitHub link.</p>
+    <p id="addError" role="alert"></p>
+    <div class="row">
+      <span class="gap"></span>
+      <button id="addCancel" type="button">Cancel</button>
+      <button id="addGo" class="primary">Add game</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="edit" aria-labelledby="editTitle">
   <form method="dialog">

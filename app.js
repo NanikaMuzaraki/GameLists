@@ -14,7 +14,9 @@ function save() {
 }
 let mine = load(), editing = null;
 const idOf = g => (g.repo || g.play).toLowerCase().replace(/\/+$/, '');
-const all = () => [...mine, ...(window.GAMES || []).filter(g => !mine.some(m => idOf(m) === idOf(g)))];
+const same = (a, b) => idOf(a) === idOf(b) || !!a.play && a.play === b.play;
+const all = () => { const fixed = window.GAMES || []; return [...fixed, ...mine.filter(m => !fixed.some(g => same(g, m)))]; };
+const MIN_HOLDERS = 8, ROW = 4;
 
 function say(text, bad = false) { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -39,22 +41,38 @@ function cover(id) {
 
 function draw() {
   const games = all(), q = $('search').value.trim().toLowerCase();
-  const shown = games.filter(g => `${g.name} ${g.about || ''}`.toLowerCase().includes(q));
   $('search').hidden = games.length < 2 && !q;
-  $('empty').textContent = !games.length ? 'No games yet. Paste a GitHub link above and the game will appear here.' : shown.length ? '' : `No games match “${q}”.`;
-  $('grid').replaceChildren(...shown.map(g => {
-    const li = el('li'), a = el('a', 'game'), links = el('div', 'links');
-    if (g.play) a.href = '#play=' + encodeURIComponent(idOf(g));
-    else { a.href = g.repo; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-    a.append(cover(idOf(g)), el('span', 'name', g.name));
-    a.append(el('span', 'about', g.play ? g.about : 'No play link yet. Opens on GitHub.'));
-    if (g.repo) { const r = el('a', '', 'GitHub'); r.href = g.repo; r.target = '_blank'; r.rel = 'noopener noreferrer'; links.append(r); }
-    if (mine.includes(g)) {
-      const b = el('button', '', 'Edit'); b.type = 'button'; b.setAttribute('aria-label', 'Edit ' + g.name);
-      b.onclick = () => openEdit(g); links.append(b);
-    }
-    li.append(a, links); return li;
-  }));
+  const items = games.map((g, i) => [g, i]).filter(([g]) => `${g.name} ${g.about || ''}`.toLowerCase().includes(q)).map(([g, i]) => filled(g, i + 1));
+  if (q) { if (!items.length) items.push(el('li', 'none', `No games match “${q}”.`)); }
+  else {                          // always whole rows, with at least one holder free
+    const total = Math.max(MIN_HOLDERS, Math.ceil((games.length + 1) / ROW) * ROW);
+    for (let n = games.length + 1; n <= total; n++) items.push(vacant(n));
+  }
+  $('grid').replaceChildren(...items);
+}
+
+function filled(g, n) {
+  const li = el('li', 'holder'), a = el('a', 'game'), slot = el('span', 'slot'), foot = el('div', 'foot');
+  if (g.play) a.href = '#play=' + encodeURIComponent(idOf(g));
+  else { a.href = g.repo; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  if (g.cover) { const i = el('img', 'cover'); i.alt = ''; i.src = g.cover; i.onerror = () => i.replaceWith(cover(idOf(g))); slot.append(i); }
+  else slot.append(cover(idOf(g)));
+  a.append(slot, el('span', 'name', g.name), el('span', 'about', g.play ? g.about : 'No play link yet. Opens on GitHub.'));
+  foot.append(el('span', 'num', String(n)));
+  if (g.repo) { const r = el('a', '', 'GitHub'); r.href = g.repo; r.target = '_blank'; r.rel = 'noopener noreferrer'; foot.append(r); }
+  if (mine.includes(g)) {
+    const b = el('button', '', 'Edit'); b.type = 'button'; b.setAttribute('aria-label', 'Edit ' + g.name);
+    b.onclick = () => openEdit(g); foot.append(b);
+  }
+  li.append(a, foot); return li;
+}
+
+function vacant(n) {
+  const li = el('li', 'holder vacant'), b = el('button', 'game'), slot = el('span', 'slot'), foot = el('div', 'foot');
+  b.type = 'button'; b.setAttribute('aria-label', `Add a game to the next free holder (holder ${n} is empty)`);
+  slot.append(el('span', 'plus', 'Add game')); b.append(slot, el('span', 'name', 'Empty'));
+  b.onclick = () => { $('link').value = ''; $('addError').textContent = ''; $('adder').showModal(); };
+  foot.append(el('span', 'num', String(n))); li.append(b, foot); return li;
 }
 
 // Turn a pasted link into a game. GitHub repos are looked up to find where the game runs.
@@ -84,16 +102,18 @@ async function resolve(text) {
 
 $('add').onsubmit = async e => {
   e.preventDefault();
-  const btn = e.target.querySelector('button'); btn.disabled = true; say('Looking up the game…');
+  $('addGo').disabled = true; $('addGo').textContent = 'Looking up…'; $('addError').textContent = '';
   try {
     const { game, note } = await resolve($('link').value.trim());
-    if (all().some(g => idOf(g) === idOf(game))) throw Error(`${game.name} is already on your shelf.`);
-    mine.unshift(game); $('search').value = ''; draw();
-    if (save()) say(`Added ${game.name}. ${note || ''}`);
-    $('link').value = '';
-  } catch (err) { say(err.message, true); }
-  btn.disabled = false;
+    if (all().some(g => same(g, game))) throw Error(`${game.name} is already in a holder.`);
+    if ($('adder').open) {        // closed while looking up means cancelled
+      mine.push(game); $('search').value = ''; draw(); $('adder').close();
+      if (save()) say(`Added ${game.name}. ${note || ''}`);
+    }
+  } catch (err) { $('addError').textContent = err.message; }
+  $('addGo').disabled = false; $('addGo').textContent = 'Add game';
 };
+$('addCancel').onclick = () => $('adder').close();
 $('search').oninput = draw;
 
 function openEdit(g) { editing = g; $('eName').value = g.name; $('ePlay').value = g.play; $('ePlay').required = !g.repo; $('edit').showModal(); }
@@ -107,7 +127,7 @@ $('edit').querySelector('form').onsubmit = e => {
 };
 $('ePlay').oninput = () => $('ePlay').setCustomValidity('');
 $('remove').onclick = () => {
-  if (!confirm(`Remove ${editing.name} from your shelf?`)) return;
+  if (!confirm(`Remove ${editing.name} from its holder?`)) return;
   mine = mine.filter(g => g !== editing); $('edit').close();
   if (save()) say(`Removed ${editing.name}.`); draw();
 };
