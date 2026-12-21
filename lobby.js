@@ -200,6 +200,7 @@
 
   function render() {
     const open = phase !== 'idle', host = isHost(), g = chosen(), live = state.status === 'playing';
+    const crowded = !!g?.maxPlayers && people.size + 1 > g.maxPlayers;
     $('roomDoor').hidden = open; $('roomInside').hidden = !open;
     if (!open) return;
     $('roomCode').textContent = code; signal();
@@ -222,9 +223,10 @@
     $('pickArt').replaceChildren(...(g ? [art(g)] : []));
     $('pickName').textContent = g ? g.name : state.game ? 'Unknown game' : 'No game picked yet';
     $('pickInfo').textContent = !g ? (state.game ? 'Refresh the page to get the newest game list.' : host ? 'Pick one of the games below.' : 'The host picks the game.')
+      : crowded && !live ? `Too many players: ${g.name} allows up to ${g.maxPlayers}.`
       : (live ? 'Match in progress. ' : host ? 'Ready to start. ' : 'Waiting for the host to start. ')
-        + (g.multiplayer ? 'This game supports online play.' : 'It opens for everyone, but each player plays separately: this game has no online mode yet.');
-    $('start').hidden = !host || live; $('start').disabled = !g;
+        + (g.multiplayer ? `You play together online${g.maxPlayers ? `, up to ${g.maxPlayers} players` : ''}.` : 'It opens for everyone, but each player plays separately: this game has no online mode yet.');
+    $('start').hidden = !host || live; $('start').disabled = !g || crowded;
     $('rejoin').hidden = !live || !g; $('endMatch').hidden = !host || !live;
   }
   function label() {

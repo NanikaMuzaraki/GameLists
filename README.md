@@ -15,7 +15,9 @@ A room does **not** synchronise gameplay. Without its own networking, a game ope
 ## Adding online play to a game
 
 1. Give the game its own networking (it can also use Trystero).
-2. Set `multiplayer: true` on its entry in `games.js`.
+2. Set `multiplayer: true` on its entry in `games.js`, and `maxPlayers` if it has a limit.
+
+SlimeBound already works this way.
 
 When a room starts that game, its address gets these parameters:
 
