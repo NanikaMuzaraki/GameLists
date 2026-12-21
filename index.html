@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Holder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="shelf">
+  <header>
+    <h1>Game Holder</h1>
+    <input id="search" type="search" placeholder="Search games" aria-label="Search games" hidden>
+  </header>
+  <form id="add">
+    <label for="link">Add a game</label>
+    <div class="row">
+      <input id="link" type="text" inputmode="url" placeholder="https://github.com/owner/game" autocomplete="off" spellcheck="false" required>
+      <button class="primary">Add game</button>
+    </div>
+    <p id="status" role="status"></p>
+  </form>
+  <ul id="grid"></ul>
+  <p id="empty"></p>
+</main>
+
+<section id="player" aria-label="Game player" hidden>
+  <nav>
+    <a class="btn" href="#">Back to games</a>
+    <strong id="playing"></strong>
+    <a id="newtab" class="btn" target="_blank" rel="noopener noreferrer">Game not loading? Open in new tab</a>
+    <button id="restart" type="button">Restart</button>
+    <button id="full" type="button">Full screen</button>
+  </nav>
+  <div id="stage"></div>
+</section>
+
+<dialog id="edit" aria-labelledby="editTitle">
+  <form method="dialog">
+    <h2 id="editTitle">Edit game</h2>
+    <label>Name <input id="eName" type="text" required></label>
+    <label>Play link <input id="ePlay" type="url" placeholder="https://owner.github.io/game/"></label>
+    <p>The play link is the address where the game actually runs. Leave it empty to open the GitHub page instead.</p>
+    <div class="row">
+      <button id="remove" type="button" class="danger">Remove game</button>
+      <span class="gap"></span>
+      <button id="cancel" type="button">Cancel</button>
+      <button class="primary" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
