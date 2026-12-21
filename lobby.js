@@ -55,7 +55,9 @@
       const lib = await import(CDN);
       if (mine !== visit) return;
       getSockets = lib.getRelaySockets || getSockets;
-      r = lib.joinRoom({ appId: APP_ID, identity: 'none', maxUsers: MAX_PLAYERS }, c);
+      // Some home networks refuse a direct link between two players. scale() then passes their messages through
+      // someone both can reach. Without it, only the host would see everyone.
+      r = lib.joinRoom({ appId: APP_ID, identity: 'none', maxUsers: MAX_PLAYERS, use: [lib.scale()] }, c);
       listen(r, mine);
       const self = await r.getSelf();
       if (mine !== visit) return;           // left while connecting; leave() already closed it
@@ -125,7 +127,7 @@
     }));
     r.onError(live(err => {
       if (err.code === 'room-full' && !people.size) leave('That room is full.', true);
-      else if (err.code === 'peer-connect-failed') note('Another player was found, but a firewall or network blocked the direct connection.', true);
+      else if (err.code === 'peer-connect-failed' && !people.size) note('Another player was found, but a firewall or network blocked the direct connection.', true);
       else if (err.code === 'relay-failed') note('The connection service cannot be reached right now.', true);
     }));
   }
