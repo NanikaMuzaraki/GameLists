@@ -10,6 +10,6 @@ window.GAMES = [
     about: 'Eat. Evolve. Descend.',
     play: 'https://nanikamuzaraki.github.io/SlimeBound/',
     repo: 'https://github.com/nanikamuzaraki/SlimeBound',
-    cover: 'covers/slimebound.png',
+    cover: 'covers/slimebound-title.png',
   },
 ];

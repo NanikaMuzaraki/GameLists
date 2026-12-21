@@ -16,7 +16,7 @@ let mine = load(), editing = null;
 const idOf = g => (g.repo || g.play).toLowerCase().replace(/\/+$/, '');
 const same = (a, b) => idOf(a) === idOf(b) || !!a.play && a.play === b.play;
 const all = () => { const fixed = window.GAMES || []; return [...fixed, ...mine.filter(m => !fixed.some(g => same(g, m)))]; };
-const MIN_HOLDERS = 8, ROW = 4;
+const MIN_HOLDERS = 9, ROW = 4;   // holder 1 is double size, so it takes the room of 4
 
 function say(text, bad = false) { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -28,7 +28,7 @@ function cover(id) {
   const rnd = () => { h = Math.imul(h ^ h >>> 15, 2246822507) + 0x9e3779b9 | 0; return ((h ^ h >>> 13) >>> 0) / 4294967296; };
   const [bg, fg] = COLORS[Math.floor(rnd() * COLORS.length)];
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 16 12'); svg.setAttribute('class', 'cover'); svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('viewBox', '0 0 16 12'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); svg.setAttribute('class', 'cover'); svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('shape-rendering', 'crispEdges');
   const box = (x, y, w, hh, f) => { const r = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x, y, width: w, height: hh, fill: f })) r.setAttribute(k, v); svg.append(r); };
   box(0, 0, 16, 12, bg);
@@ -45,19 +45,22 @@ function draw() {
   const items = games.map((g, i) => [g, i]).filter(([g]) => `${g.name} ${g.about || ''}`.toLowerCase().includes(q)).map(([g, i]) => filled(g, i + 1));
   if (q) { if (!items.length) items.push(el('li', 'none', `No games match “${q}”.`)); }
   else {                          // always whole rows, with at least one holder free
-    const total = Math.max(MIN_HOLDERS, Math.ceil((games.length + 1) / ROW) * ROW);
+    const total = Math.max(MIN_HOLDERS, Math.ceil(games.length / ROW) * ROW + 1);
     for (let n = games.length + 1; n <= total; n++) items.push(vacant(n));
   }
+  if (!q) items[0].classList.add('feature');
   $('grid').replaceChildren(...items);
 }
 
 function filled(g, n) {
-  const li = el('li', 'holder'), a = el('a', 'game'), slot = el('span', 'slot'), foot = el('div', 'foot');
+  const li = el('li', 'holder'), a = el('a', 'game cart'), label = el('span', 'label'), words = el('span', 'words'), slot = el('span', 'slot'), foot = el('div', 'foot');
   if (g.play) a.href = '#play=' + encodeURIComponent(idOf(g));
   else { a.href = g.repo; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
   if (g.cover) { const i = el('img', 'cover'); i.alt = ''; i.src = g.cover; i.onerror = () => i.replaceWith(cover(idOf(g))); slot.append(i); }
   else slot.append(cover(idOf(g)));
-  a.append(slot, el('span', 'name', g.name), el('span', 'about', g.play ? g.about : 'No play link yet. Opens on GitHub.'));
+  words.append(el('span', 'name', g.name), el('span', 'about', g.play ? g.about : 'No play link yet.'));
+  label.append(words, el('span', 'play', g.play ? 'Play' : 'View on GitHub'));
+  a.append(slot, label);
   foot.append(el('span', 'num', String(n)));
   if (g.repo) { const r = el('a', '', 'GitHub'); r.href = g.repo; r.target = '_blank'; r.rel = 'noopener noreferrer'; foot.append(r); }
   if (mine.includes(g)) {
@@ -68,9 +71,9 @@ function filled(g, n) {
 }
 
 function vacant(n) {
-  const li = el('li', 'holder vacant'), b = el('button', 'game'), slot = el('span', 'slot'), foot = el('div', 'foot');
+  const li = el('li', 'holder vacant'), b = el('button', 'game'), foot = el('div', 'foot');
   b.type = 'button'; b.setAttribute('aria-label', `Add a game to the next free holder (holder ${n} is empty)`);
-  slot.append(el('span', 'plus', 'Add game')); b.append(slot, el('span', 'name', 'Empty'));
+  b.append(el('span', 'plus', 'Add game'));
   b.onclick = () => { $('link').value = ''; $('addError').textContent = ''; $('adder').showModal(); };
   foot.append(el('span', 'num', String(n))); li.append(b, foot); return li;
 }
@@ -151,4 +154,25 @@ function route() {
 $('restart').onclick = route;
 $('full').onclick = () => $('stage').requestFullscreen?.();
 addEventListener('hashchange', route);
+
+// Title drawn as chunky pixels, with a drop shadow. The text stays available to screen readers.
+function pixelTitle(h1) {
+  const text = h1.textContent, NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  const F = { G: '01110 10001 10000 10111 10001 10001 01110', A: '01110 10001 10001 11111 10001 10001 10001', M: '10001 11011 10101 10101 10001 10001 10001',
+    E: '11111 10000 10000 11110 10000 10000 11111', H: '10001 10001 10001 11111 10001 10001 10001', O: '01110 10001 10001 10001 10001 10001 01110',
+    L: '10000 10000 10000 10000 10000 10000 11111', D: '11110 10001 10001 10001 10001 10001 11110', R: '11110 10001 10001 11110 10100 10010 10001' };
+  let x = 0, d = '';
+  for (const c of text.toUpperCase()) {
+    if (F[c]) F[c].split(' ').forEach((row, y) => [...row].forEach((on, i) => { if (on === '1') d += `M${x + i} ${y}h1v1h-1z`; }));
+    x += F[c] ? 6 : 3;
+  }
+  svg.setAttribute('viewBox', `0 0 ${x} 8`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', text); svg.setAttribute('shape-rendering', 'crispEdges');
+  for (const [fill, dx, dy] of [['#3b0912', 1, 1], ['#f5bb3a', 0, 0]]) {
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', fill); p.setAttribute('transform', `translate(${dx} ${dy})`); svg.append(p);
+  }
+  h1.replaceChildren(svg);
+}
+pixelTitle(document.querySelector('h1'));
 draw(); route();
+$('grid').classList.add('arrive');          // cartridges slide in once, on opening
+setTimeout(() => $('grid').classList.remove('arrive'), 700);
