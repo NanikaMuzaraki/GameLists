@@ -25,4 +25,13 @@ window.GAMES = [
     multiplayer: true,
     maxPlayers: 4,
   },
+  {
+    name: 'Harvest Hollow',
+    about: 'Grow a neglected farm into a thriving one.',
+    play: 'https://nanikamuzaraki.github.io/HarvestHollow/',
+    repo: 'https://github.com/nanikamuzaraki/HarvestHollow',
+    cover: 'covers/harvesthollow-title.png',
+    multiplayer: true,
+    maxPlayers: 4,
+  },
 ];

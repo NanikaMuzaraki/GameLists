@@ -4,12 +4,13 @@ Last updated 21 December 2026. Use it to continue this work on another PC with C
 
 ## Start here on the other PC
 
-1. Put the three repos side by side in one folder:
+1. Put the four repos side by side in one folder:
 
    ```
    git clone https://github.com/NanikaMuzaraki/GameLists.git
    git clone https://github.com/NanikaMuzaraki/BoneSoul.git
    git clone https://github.com/NanikaMuzaraki/SlimeBound.git
+   git clone https://github.com/NanikaMuzaraki/HarvestHollow.git
    ```
 
    If they are already there, run `git pull` in each one.
@@ -24,20 +25,21 @@ On the first PC the folders have other names: `Game Holders Browser` is GameList
 | GameLists | Game Holder: a rack of games with multiplayer rooms | https://nanikamuzaraki.github.io/GameLists/ |
 | BoneSoul | Metroidvania, solo or online co-op for up to 4 | https://nanikamuzaraki.github.io/BoneSoul/ |
 | SlimeBound | Slime game with online co-op | https://nanikamuzaraki.github.io/SlimeBound/ |
+| HarvestHollow | Farming game, solo or online co-op for up to 4 | https://nanikamuzaraki.github.io/HarvestHollow/ |
 
 `README.md` in this repo explains the files, the rooms, and how a room starts a game.
 
 ## Done
 
-- Game Holder page, with SlimeBound and BoneSoul on the rack.
+- Game Holder page, with SlimeBound, BoneSoul and Harvest Hollow on the rack.
 - Rooms with a code and invite link. The host picks and starts the game, and a new host takes over if the host leaves.
-- Starting SlimeBound or BoneSoul from a room puts everyone in the same online match.
+- Starting SlimeBound, BoneSoul or Harvest Hollow from a room puts everyone in the same online match.
 - BoneSoul co-op. The old classic version was removed.
 - Fixed: with 3 or more players, only the host saw everyone in the room.
 - Public and private rooms: "Create public room", "Create private room", a "Public rooms" list with Join buttons, and a "Make private / Make public" switch for the host.
 - Fixed: after leaving a room and quickly joining another, players could take up to 50 seconds to find each other.
 
-All of this is pushed. Checks passed for public and private rooms, the player list with four people, and starting BoneSoul from a room. They all ran on one computer.
+All of this is pushed. Checks passed for public and private rooms, the player list with four people, and starting BoneSoul and Harvest Hollow from a room (Harvest Hollow with two players). They all ran on one computer.
 
 ## Next
 
@@ -51,10 +53,11 @@ All of this is pushed. Checks passed for public and private rooms, the player li
 - Multiplayer is optional. Solo play must keep working.
 - Keep each game's look, and use original designs only.
 - The owner commits and pushes. Ask before doing either.
-- Update this file at the end of every task on any of the three games: the date at the top, Done, Next, and any new technical notes. Run `git pull` first, so changes from the other PC are not lost.
+- Update this file at the end of every task on any of these projects: the date at the top, Done, Next, and any new technical notes. Run `git pull` first, so changes from the other PC are not lost.
 
 ## Technical notes
 
+- Harvest Hollow in a room: the host's own saved farm opens (a new one if there is none), and the others join it. See `fromRoom` in its `src/main.js`.
 - Multiplayer uses Trystero 0.27.0 from `https://esm.sh/trystero@0.27.0`.
 - `use: [scale()]` passes messages through another player when two guests cannot connect directly. Removing it brings back the missing players bug.
 - `clearUserIdentity(APP_ID)` before each join gives a new ID per visit. Without it, old connection messages left on the public servers caused the slow rejoin.
