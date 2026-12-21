@@ -18,9 +18,11 @@ window.GAMES = [
   },
   {
     name: 'BoneSoul',
-    about: 'Rise of the Undead',
+    about: 'A very small skeleton, in a very old kingdom.',
     play: 'https://nanikamuzaraki.github.io/BoneSoul/',
     repo: 'https://github.com/nanikamuzaraki/BoneSoul',
-    cover: 'covers/bonesoul.png',
+    cover: 'covers/bonesoul-title.png',
+    multiplayer: true,
+    maxPlayers: 4,
   },
 ];
