@@ -1,0 +1,71 @@
+# Handoff notes
+
+Written 21 December 2026, to continue this work on another PC with Claude Code. This file is public, like the rest of the repo: keep private details out of it.
+
+## Start here on the other PC
+
+1. Put the three repos side by side in one folder:
+
+   ```
+   git clone https://github.com/NanikaMuzaraki/GameLists.git
+   git clone https://github.com/NanikaMuzaraki/BoneSoul.git
+   git clone https://github.com/NanikaMuzaraki/SlimeBound.git
+   ```
+
+   If they are already there, run `git pull` in each one.
+2. Open that folder in Claude Code and say: "Read GameLists/HANDOFF.md and continue from there."
+
+On the first PC the folders have other names: `Game Holders Browser` is GameLists, `Monster evolution` is BoneSoul, and `SlimeBound Browser Game` is SlimeBound.
+
+## The projects
+
+| Repo | What it is | Live page |
+| --- | --- | --- |
+| GameLists | Game Holder: a rack of games with multiplayer rooms | https://nanikamuzaraki.github.io/GameLists/ |
+| BoneSoul | Metroidvania, solo or online co-op for up to 4 | https://nanikamuzaraki.github.io/BoneSoul/ |
+| SlimeBound | Slime game with online co-op | https://nanikamuzaraki.github.io/SlimeBound/ |
+
+`README.md` in this repo explains the files, the rooms, and how a room starts a game.
+
+## Done
+
+- Game Holder page, with SlimeBound and BoneSoul on the rack.
+- Rooms with a code and invite link. The host picks and starts the game, and a new host takes over if the host leaves.
+- Starting SlimeBound or BoneSoul from a room puts everyone in the same online match.
+- BoneSoul co-op. The old classic version was removed.
+- Fixed: with 3 or more players, only the host saw everyone in the room.
+- Public and private rooms: "Create public room", "Create private room", a "Public rooms" list with Join buttons, and a "Make private / Make public" switch for the host.
+- Fixed: after leaving a room and quickly joining another, players could take up to 50 seconds to find each other.
+
+All of this is pushed. Checks passed for public and private rooms, the player list with four people, and starting BoneSoul from a room. They all ran on one computer.
+
+## Next
+
+1. **Test with a friend on a different internet connection.** This has not been done for public rooms.
+2. **BoneSoul: check for the slow reconnect after leaving and rejoining.** It connects in a similar way to the Game Holder, but this has not been tested. If it happens, the likely fix is the one in `lobby.js`: call `clearUserIdentity(APP_ID)` before `joinRoom` (BoneSoul's connection code is in `src/net/net.js`).
+3. **Idea, not agreed yet:** a "Suggest a game" button. People send a game link as a GitHub issue, and it appears on the rack only after the owner approves it.
+
+## Rules for this work
+
+- Static pages only: no server, no npm, no build process for the Game Holder.
+- Multiplayer is optional. Solo play must keep working.
+- Keep each game's look, and use original designs only.
+- The owner commits and pushes. Ask before doing either.
+
+## Technical notes
+
+- Multiplayer uses Trystero 0.27.0 from `https://esm.sh/trystero@0.27.0`.
+- `use: [scale()]` passes messages through another player when two guests cannot connect directly. Removing it brings back the missing players bug.
+- `clearUserIdentity(APP_ID)` before each join gives a new ID per visit. Without it, old connection messages left on the public servers caused the slow rejoin.
+- Do **not** add `clearUserIdentity` to SlimeBound: it uses that ID to recognise returning players.
+- Players find each other through free public servers. Only one or two of the five in use worked reliably, and one allows ten messages per minute. Many quick rejoins, or many test browsers at once, can therefore look like a connection bug. Test with few browsers before changing code.
+- There is no TURN relay server, so some strict networks may still fail to connect.
+- Everything in the public room list comes from strangers. `open-rooms.js` checks it before it is shown; keep that check.
+- After changing `app.js`, `lobby.js`, `open-rooms.js` or `style.css`, raise its `?v=` number in `index.html`. `games.js` is always fetched fresh.
+- After changing anything in BoneSoul's `src/`, run `python3 tools/bundle.py` in that repo.
+- To run a page locally, use `python3 -m http.server` in its folder and open the address it prints.
+
+## Not in the repos
+
+- The automated browser tests were temporary scripts on the first PC. They need to be written again if wanted.
+- The Claude Code chat and its saved memory stay on the first PC. This file replaces them.
