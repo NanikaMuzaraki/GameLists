@@ -25,6 +25,41 @@ dialog :focus-visible{outline-color:var(--wall)}
 #status:empty,#addError:empty{display:none}
 #status.bad{color:#ffd0c8}
 
+/* Multiplayer lobby */
+#lobby{margin:0 0 24px;padding:16px 18px;border-radius:12px;background:var(--deep)}
+#roomDoor{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+#roomDoor h2{margin-right:auto}
+#joinForm{display:flex;gap:10px}
+#joinCode{width:150px}
+#joinCode:not(:placeholder-shown){text-transform:uppercase}
+#roomInside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.25fr);gap:28px}
+#roomInside h2{margin-bottom:8px;font-size:16px}
+#roomInside .row{flex-wrap:wrap;margin-top:14px}
+#roomCode{display:block;color:var(--gold);font:800 38px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
+#signal{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+#signal::before{content:"";width:10px;height:10px;border-radius:50%;background:#e2572f}
+#signal.ready::before{background:var(--gold)}
+#signal.on::before{background:#7ed36b}
+#count{margin-left:6px;font-weight:500}
+#players{margin:0;padding:0;list-style:none}
+#players li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-height:40px;border-bottom:1px solid var(--well);font-size:15px}
+.port{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
+.who{flex:1;min-width:90px;font-weight:600;overflow-wrap:anywhere}
+.crown{padding:1px 8px;border-radius:4px;background:var(--gold);color:var(--ink);font-size:13px;font-weight:800}
+.where{font-size:14px}
+button.small{min-height:30px;padding:2px 9px;font-size:13px}
+#roomPeople label{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;white-space:nowrap}
+#takeOver{margin-top:12px}
+#pick{display:flex;gap:14px}
+#pickArt{flex:none;width:116px;height:87px;background:var(--well)}
+#pickName{font-size:19px;line-height:1.2}
+#pickInfo{margin:4px 0 0;font-size:14px}
+#roomNote{margin:12px 0 0;font-weight:600}
+#roomNote:empty{display:none}
+#roomNote.bad{color:#ffc3b8}
+#playNote{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+.picked{outline:4px solid var(--gold)}
+
 /* The rack: holder 1 is double size, every holder is a slot that a cartridge sits in. */
 #grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:0;padding:0;list-style:none}
 .holder{display:flex;flex-direction:column;min-width:0;padding:12px 12px 4px;border-radius:12px;background:var(--well);border-bottom:4px solid var(--edge);box-shadow:inset 0 8px 0 var(--deep)}
@@ -75,6 +110,6 @@ dialog #addError{color:var(--bad);font-weight:600}
 dialog button:not(.primary){background:#fffaf0}
 .danger{color:var(--bad)}
 
-@media(max-width:960px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature{grid-row:auto}.feature .slot{flex:none;aspect-ratio:4/3;min-height:0}}
-@media(max-width:600px){main{padding:26px 14px 48px}header{margin-bottom:22px}h1 svg{height:auto;width:100%;max-width:300px}#search{width:100%}#grid{gap:12px}.holder{padding:10px 8px 2px}.cart{padding-inline:9px}.feature .cart{padding:26px 12px 18px}.feature .name{font-size:24px}.feature .about{font-size:15px}.feature .play{padding:9px 20px;font-size:16px}.vacant .game{min-height:130px}#playing{order:-1;flex-basis:100%}#player nav>*{font-size:14px;padding-inline:10px}dialog .row{flex-wrap:wrap}}
+@media(max-width:960px){#roomInside{grid-template-columns:minmax(0,1fr)}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature{grid-row:auto}.feature .slot{flex:none;aspect-ratio:4/3;min-height:0}}
+@media(max-width:600px){#roomDoor h2{width:100%}#create{width:100%}#joinForm{width:100%}#joinCode{flex:1;width:auto}main{padding:26px 14px 48px}header{margin-bottom:22px}h1 svg{height:auto;width:100%;max-width:300px}#search{width:100%}#grid{gap:12px}.holder{padding:10px 8px 2px}.cart{padding-inline:9px}.feature .cart{padding:26px 12px 18px}.feature .name{font-size:24px}.feature .about{font-size:15px}.feature .play{padding:9px 20px;font-size:16px}.vacant .game{min-height:130px}#playing{order:-1;flex-basis:100%}#player nav>*{font-size:14px;padding-inline:10px}dialog .row{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.cart,.plus{transition:none}.arrive .cart{animation:none}}

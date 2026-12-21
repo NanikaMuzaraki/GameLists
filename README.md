@@ -1,1 +1,29 @@
 # GameLists
+
+A rack of browser games. Open `index.html`, or visit https://nanikamuzaraki.github.io/GameLists/.
+
+- `games.js`: the game list. Add a game here to show it to everyone.
+- `app.js`: the rack, search, adding games, and the player.
+- `lobby.js`: multiplayer rooms. Talks to `app.js` only through `window.Lobby`.
+
+## Rooms
+
+Rooms connect players' browsers directly with [Trystero](https://github.com/dmotz/trystero), so there is no server to run. The host picks a game and starts it for everyone. If the host disconnects, the next player in line takes over.
+
+A room does **not** synchronise gameplay. Without its own networking, a game opens for everyone but each person plays separately.
+
+## Adding online play to a game
+
+1. Give the game its own networking (it can also use Trystero).
+2. Set `multiplayer: true` on its entry in `games.js`.
+
+When a room starts that game, its address gets these parameters:
+
+| Parameter | Meaning |
+| --- | --- |
+| `room` | Match name, the same for every player and new each match, such as `K7M2QX-1` |
+| `name` | This player's name |
+| `host` | `1` for the player who was host when they opened the game, otherwise `0` |
+| `players` | How many players were in the room when the game opened |
+
+The game should join its own Trystero room with its own `appId` and the `room` value.

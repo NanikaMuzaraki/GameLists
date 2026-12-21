@@ -52,14 +52,22 @@ function draw() {
   $('grid').replaceChildren(...items);
 }
 
+// A game's cover picture, or generated art when it has none.
+function art(g) {
+  if (!g.cover) return cover(idOf(g));
+  const i = el('img', 'cover'); i.alt = ''; i.src = g.cover; i.onerror = () => i.replaceWith(cover(idOf(g)));
+  return i;
+}
+
 function filled(g, n) {
   const li = el('li', 'holder'), a = el('a', 'game cart'), label = el('span', 'label'), words = el('span', 'words'), slot = el('span', 'slot'), foot = el('div', 'foot');
   if (g.play) a.href = '#play=' + encodeURIComponent(idOf(g));
   else { a.href = g.repo; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-  if (g.cover) { const i = el('img', 'cover'); i.alt = ''; i.src = g.cover; i.onerror = () => i.replaceWith(cover(idOf(g))); slot.append(i); }
-  else slot.append(cover(idOf(g)));
+  a.onclick = e => { if (window.Lobby?.pick(g)) e.preventDefault(); };
+  if (window.Lobby?.picked(g)) li.classList.add('picked');
+  slot.append(art(g));
   words.append(el('span', 'name', g.name), el('span', 'about', g.play ? g.about : 'No play link yet.'));
-  label.append(words, el('span', 'play', g.play ? 'Play' : 'View on GitHub'));
+  label.append(words, el('span', 'play', window.Lobby?.playLabel(g) || (g.play ? 'Play' : 'View on GitHub')));
   a.append(slot, label);
   foot.append(el('span', 'num', String(n)));
   if (g.repo) { const r = el('a', '', 'GitHub'); r.href = g.repo; r.target = '_blank'; r.rel = 'noopener noreferrer'; foot.append(r); }
@@ -140,14 +148,19 @@ function route() {
   let id = '';
   try { id = decodeURIComponent((location.hash.match(/^#play=(.+)/) || [])[1] || ''); } catch { /* malformed hash */ }
   const g = id && all().find(x => x.play && idOf(x) === id);
+  if (g && window.Lobby?.blocks(g)) {   // in a room, only the match the host started may open
+    history.replaceState(null, '', location.pathname + location.search); return route();
+  }
   $('player').hidden = !g; $('shelf').hidden = !!g; $('stage').replaceChildren();
   document.title = g ? `${g.name} – Game Holder` : 'Game Holder';
+  window.Lobby?.moved(!!g);
   if (!g) return;
-  $('playing').textContent = g.name; $('newtab').href = g.play;
+  const address = window.Lobby?.address(g) || g.play;
+  $('playing').textContent = g.name; $('newtab').href = address;
   const f = el('iframe'); f.title = g.name;
   // Games can run and save progress, but cannot redirect this page.
   f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-modals allow-downloads');
-  f.allow = 'fullscreen; gamepad; autoplay'; f.src = g.play;
+  f.allow = 'fullscreen; gamepad; autoplay'; f.src = address;
   f.onload = () => f.focus();
   $('stage').append(f);
 }
@@ -173,6 +186,7 @@ function pixelTitle(h1) {
   h1.replaceChildren(svg);
 }
 pixelTitle(document.querySelector('h1'));
+window.Lobby?.init();
 draw(); route();
 $('grid').classList.add('arrive');          // cartridges slide in once, on opening
 setTimeout(() => $('grid').classList.remove('arrive'), 700);

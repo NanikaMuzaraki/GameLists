@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Holder</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main id="shelf">
@@ -12,14 +12,53 @@
     <h1>Game Holder</h1>
     <input id="search" type="search" placeholder="Search games" aria-label="Search games" hidden>
   </header>
+  <section id="lobby" aria-label="Play with friends">
+    <div id="roomDoor">
+      <h2>Play with friends</h2>
+      <button id="create" type="button" class="primary">Create room</button>
+      <form id="joinForm">
+        <input id="joinCode" type="text" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <button>Join room</button>
+      </form>
+    </div>
+    <div id="roomInside" hidden>
+      <div id="roomCard">
+        <h2>Room code</h2>
+        <output id="roomCode"></output>
+        <span id="signal"></span>
+        <div class="row">
+          <button id="copyLink" type="button" class="primary">Copy invite link</button>
+          <button id="shareLink" type="button" hidden>Share</button>
+          <button id="leave" type="button">Leave room</button>
+        </div>
+      </div>
+      <div id="roomPeople">
+        <h2>Players <span id="count"></span></h2>
+        <ol id="players"></ol>
+        <label>Your name <input id="myName" type="text" maxlength="20" autocomplete="nickname"></label>
+        <button id="takeOver" type="button" hidden>Host this room</button>
+      </div>
+      <div id="roomGame">
+        <h2>Game</h2>
+        <div id="pick"><span id="pickArt" class="slot"></span><div><strong id="pickName"></strong><p id="pickInfo"></p></div></div>
+        <div class="row">
+          <button id="start" type="button" class="primary">Start game</button>
+          <button id="rejoin" type="button" class="primary" hidden>Join match</button>
+          <button id="endMatch" type="button" hidden>End match</button>
+        </div>
+      </div>
+    </div>
+    <p id="roomNote" role="status"></p>
+  </section>
   <p id="status" role="status"></p>
   <ol id="grid"></ol>
 </main>
 
 <section id="player" aria-label="Game player" hidden>
   <nav>
-    <a class="btn" href="#">Back to games</a>
+    <a id="back" class="btn" href="#">Back to games</a>
     <strong id="playing"></strong>
+    <span id="playNote"></span>
     <a id="newtab" class="btn" target="_blank" rel="noopener noreferrer">Game not loading? Open in new tab</a>
     <button id="restart" type="button">Restart</button>
     <button id="full" type="button">Full screen</button>
@@ -55,8 +94,9 @@
     </div>
   </form>
 </dialog>
-<!-- games.js is always fetched fresh. After changing app.js or style.css, raise their ?v= number so browsers drop the old copy. -->
+<!-- games.js is always fetched fresh. After changing app.js, lobby.js or style.css, raise their ?v= number so browsers drop the old copy. -->
 <script>document.write('<script src="games.js?t=' + Date.now() + '"><\/script>')</script>
-<script src="app.js?v=4"></script>
+<script src="lobby.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
