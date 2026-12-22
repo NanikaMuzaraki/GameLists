@@ -21,7 +21,7 @@ window.GAMES = [
     about: 'A very small skeleton, in a very old kingdom.',
     play: 'https://nanikamuzaraki.github.io/BoneSoul/',
     repo: 'https://github.com/nanikamuzaraki/BoneSoul',
-    cover: 'covers/bonesoul-title.png?v=2',
+    cover: 'covers/bonesoul-title.png?v=3',
     multiplayer: true,
     maxPlayers: 4,
   },
