@@ -44,6 +44,7 @@ On the first PC the folders have other names: `Game Holders Browser` is GameList
 - BoneSoul smoother animation, built, tested and pushed on 22 December (commit `32f14da`): skeletons (yours and friends') blend between poses, flip when turning and have follow-through on the skull and weapon. Every enemy and boss winds up, strikes, recoils when hit, steps and breathes, and fallen enemies topple and fade. Grass sways and parts as you walk through, doors ease, levers swing and chests pop open. Drawing only; all tests, including co-op, pass.
 - BoneSoul shops you walk into and backstories, built, tested and pushed on 22 December (commit `32f14da`): traders now keep shops indoors behind signed doors (15 interiors, including homes in Hallowmere's tombs and two new traders on the routes), and every person tells their story when asked "Who are you?".
 - BoneSoul world expansion Phase 3, the City of Bone, finished and pushed on 22 December (commits `32f14da` and `539b3a8`, live site checked after each): the Lantern Hook, the Ossein Gate, the Lamplighters' Ward (a market, an inn and Wickstreet, where three rescued people open shops), the Choir of Hollow Bells, the Gearwork Marrow and the High Strongvaults (57 rooms), plus eight lost city lamps. Next: Phase 4.
+- New covers on 22 December: every game on the rack has key art with a pixel logo, its tagline and an "Online co-op, 1-4 players" badge, drawn by `tools/make-cover.html` from the game screenshots in `tools/cover-scenes/`.
 - Fixed: with 3 or more players, only the host saw everyone in the room.
 - Public and private rooms: "Create public room", "Create private room", a "Public rooms" list with Join buttons, and a "Make private / Make public" switch for the host.
 - Fixed: after leaving a room and quickly joining another, players could take up to 50 seconds to find each other.
@@ -76,6 +77,7 @@ All of this is pushed. Checks passed for public and private rooms, the player li
 - Everything in the public room list comes from strangers. `open-rooms.js` checks it before it is shown; keep that check.
 - After changing `app.js`, `lobby.js`, `open-rooms.js` or `style.css`, raise its `?v=` number in `index.html`. `games.js` is always fetched fresh.
 - After changing anything in BoneSoul's `src/`, run `python3 tools/bundle.py` in that repo.
+- Covers: to make one for a new game, add its screenshot to `tools/cover-scenes/` and a drawing function to `GAMES` in `tools/make-cover.html`, then run the Chrome command written at the top of that file. Keep the logo inside the middle three quarters of the width, because the big first holder crops covers to about a square. After changing a cover, raise its `?v=` in `games.js`.
 - To run a page locally, use `python3 -m http.server` in its folder and open the address it prints.
 
 ## Not in the repos

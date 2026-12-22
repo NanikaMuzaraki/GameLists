@@ -6,6 +6,7 @@ A rack of browser games. Open `index.html`, or visit https://nanikamuzaraki.gith
 - `app.js`: the rack, search, adding games, and the player.
 - `lobby.js`: multiplayer rooms. Talks to `app.js` only through `window.Lobby`.
 - `open-rooms.js`: the list of public rooms.
+- `covers/`: the cover art. `tools/make-cover.html` draws it (not used by the site).
 
 ## Rooms
 

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cover maker</title>
+<!--
+  Draws a game's cover (key art with its logo) for the covers folder.
+  Not used by the site. Run it with Chrome from this folder, for example:
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+      --force-device-scale-factor=1 --window-size=1280,960 --allow-file-access-from-files \
+      --virtual-time-budget=3000 --screenshot=../covers/slimebound-title.png "make-cover.html?game=slimebound"
+  The scenes in cover-scenes/ are screenshots of each game. Keep logos inside the middle
+  three quarters of the width: the big holder crops the picture to about a square.
+-->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="960"></canvas>
+<script>
+const W = 1280, H = 960, c = document.getElementById('c'), x = c.getContext('2d');
+x.imageSmoothingEnabled = false;
+
+// Chunky 7 x 7 logo letters with two pixel strokes.
+const BOLD = {
+  A: ['.#####.', '##...##', '##...##', '#######', '##...##', '##...##', '##...##'],
+  B: ['######.', '##...##', '##...##', '######.', '##...##', '##...##', '######.'],
+  D: ['#####..', '##..##.', '##...##', '##...##', '##...##', '##..##.', '#####..'],
+  E: ['#######', '##.....', '##.....', '######.', '##.....', '##.....', '#######'],
+  H: ['##...##', '##...##', '##...##', '#######', '##...##', '##...##', '##...##'],
+  I: ['######', '..##..', '..##..', '..##..', '..##..', '..##..', '######'],
+  L: ['##.....', '##.....', '##.....', '##.....', '##.....', '##.....', '#######'],
+  M: ['##...##', '###.###', '#######', '##.#.##', '##...##', '##...##', '##...##'],
+  N: ['##...##', '###..##', '####.##', '##.####', '##..###', '##...##', '##...##'],
+  O: ['.#####.', '##...##', '##...##', '##...##', '##...##', '##...##', '.#####.'],
+  R: ['######.', '##...##', '##...##', '######.', '##.##..', '##..##.', '##...##'],
+  S: ['.######', '##.....', '##.....', '.#####.', '.....##', '.....##', '######.'],
+  T: ['######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'],
+  U: ['##...##', '##...##', '##...##', '##...##', '##...##', '##...##', '.#####.'],
+  V: ['##...##', '##...##', '##...##', '##...##', '##...##', '.##.##.', '..###..'],
+  W: ['##...##', '##...##', '##...##', '##.#.##', '#######', '###.###', '##...##'],
+};
+
+// 5 x 7 letters for small text.
+const FONT = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.####'],
+  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  I: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '#####'],
+  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+  N: ['#...#', '##..#', '#.#.#', '#.#.#', '#..##', '#...#', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  V: ['#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
+  W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '##.##', '#...#'],
+  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+  1: ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+  '-': ['.....', '.....', '.....', '.###.', '.....', '.....', '.....'],
+  '.': ['...', '...', '...', '...', '...', '...', '.#.'],
+  ',': ['...', '...', '...', '...', '.#.', '.#.', '#..'],
+  '*': ['.....', '.....', '.....', '..#..', '.....', '.....', '.....'],
+  ' ': ['...', '...', '...', '...', '...', '...', '...'],
+};
+
+// The cells of a line of text: [{col, row, letter}], width in cells.
+function cells(text, font = BOLD) {
+  const out = []; let col = 0, n = 0;
+  for (const ch of text) {
+    const g = font[ch]; if (!g) throw new Error('No letter ' + ch);
+    g.forEach((line, row) => [...line].forEach((b, i) => { if (b === '#') out.push({ col: col + i, row, n }); }));
+    col += g[0].length + 1; n++;
+  }
+  const seen = new Set(), list = out.filter(k => { const id = k.col + ',' + k.row; if (seen.has(id)) return false; seen.add(id); return true; });
+  return { list, width: col - 1, has: (a, b) => seen.has(a + ',' + b) };
+}
+
+// A logo line: shadow, outline, fill rows, a lit top edge and a dark bottom edge.
+// s: {px, outline, edge, shadow, shadowColor, rows: [colours top to bottom], light, dark, lift(n)}
+function logo(text, cx, top, s) {
+  const t = cells(text), p = s.px, left = Math.round(cx - t.width * p / 2), lift = s.lift || (() => 0);
+  const at = k => [left + k.col * p, top + k.row * p + lift(k.n)];
+  const blocks = (grow, dx, dy, colour) => { x.fillStyle = colour; for (const k of t.list) { const [a, b] = at(k); x.fillRect(a - grow + dx, b - grow + dy, p + grow * 2, p + grow * 2); } };
+  if (s.glow) { x.save(); x.shadowColor = s.glow; x.shadowBlur = s.glowSize || 40; blocks(s.outline, 0, 0, s.glow); blocks(s.outline, 0, 0, s.glow); x.restore(); }
+  blocks(s.outline, 0, s.shadow, s.shadowColor);
+  blocks(s.outline, 0, 0, s.edge);
+  for (const k of t.list) {
+    const [a, b] = at(k), rows = s.rowsFor ? s.rowsFor(k.n) : s.rows;
+    x.fillStyle = rows[Math.min(rows.length - 1, k.row)]; x.fillRect(a, b, p, p);
+    if (!t.has(k.col, k.row - 1)) { x.fillStyle = s.light; x.fillRect(a, b, p, Math.ceil(p / 3)); }
+    if (!t.has(k.col, k.row + 1)) { x.fillStyle = s.dark; x.fillRect(a, b + p - Math.ceil(p / 3), p, Math.ceil(p / 3)); }
+  }
+  return { left, top, width: t.width * p, height: 7 * p, t, at };
+}
+
+// Small plain text, for the co-op badge.
+function small(text, cx, top, p, colour) {
+  const t = cells(text, FONT), left = Math.round(cx - t.width * p / 2);
+  x.fillStyle = colour; for (const k of t.list) x.fillRect(left + k.col * p, top + k.row * p, p, p);
+  return t.width * p;
+}
+
+// The online co-op badge at the bottom, in the game's colours.
+function badge(cy, border, fill, ink) {
+  const text = 'ONLINE CO-OP * 1-4 PLAYERS', p = 4, w = cells(text, FONT).width * p + 56, h = 7 * p + 30, l = Math.round(W / 2 - w / 2), t = Math.round(cy - h / 2);
+  x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(l + 4, t + 6, w, h);
+  x.fillStyle = border; x.fillRect(l, t, w, h);
+  x.fillStyle = fill; x.fillRect(l + 4, t + 4, w - 8, h - 8);
+  small(text, W / 2, t + 15, p, ink);
+}
+
+function scene(img, dx = 0, dy = 0, zoom = 1) {
+  const k = Math.max(W / img.width, H / img.height) * zoom, w = img.width * k, h = img.height * k;
+  x.drawImage(img, Math.round((W - w) / 2 + dx), Math.round((H - h) / 2 + dy), Math.round(w), Math.round(h));
+}
+function band(y0, y1, from, to) { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, from); g.addColorStop(1, to); x.fillStyle = g; x.fillRect(0, y0, W, y1 - y0); }
+function vignette(colour, inner = .45) { const g = x.createRadialGradient(W / 2, H / 2, H * inner, W / 2, H / 2, W * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, colour); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function light(cx, cy, r, colour, mode = 'screen') { x.save(); x.globalCompositeOperation = mode; const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, colour); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); x.restore(); }
+function dither(y0, y1, colour, step = 8) { x.fillStyle = colour; for (let y = y0; y < y1; y += step) for (let i = ((y / step) % 2) * step; i < W; i += step * 2) if (Math.random() < 1 - (y - y0) / (y1 - y0)) x.fillRect(i, y, step / 2, step / 2); }
+
+// Seeded random, so the same cover comes out every time.
+let seed = 7; Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+const GAMES = {
+  slimebound(img) {
+    scene(img);
+    vignette('rgba(8,4,20,.8)', .4);
+    band(0, 300, 'rgba(10,6,26,.78)', 'rgba(10,6,26,0)');
+    light(640, 580, 420, 'rgba(120,255,120,.16)');
+    [228, 706, 1186].forEach(t => light(t, 50, 150, 'rgba(255,170,60,.28)'));
+    const S = { px: 11, outline: 8, edge: '#0c2a12', shadow: 14, shadowColor: 'rgba(4,10,4,.75)', rows: ['#c8ff8a', '#a6f46a', '#86e256', '#6acb47', '#4fb23c', '#3c9733', '#2f7f2b'], light: 'rgba(255,255,255,.55)', dark: 'rgba(10,60,20,.45)', lift: n => Math.round(Math.sin(n * 1.3) * 8) };
+    const L = logo('SLIMEBOUND', W / 2, 80, S);
+    // Drips under some letters.
+    const drips = [[10, 3], [24, 2], [33, 4], [41, 2], [64, 3], [73, 4]];
+    for (const [col, len] of drips) {
+      const k = L.t.list.find(q => q.col === col && q.row === 6) || L.t.list.find(q => q.col === col + 1 && q.row === 6); if (!k) continue;
+      const [a, b] = L.at(k);
+      const p = S.px; x.fillStyle = S.edge; x.fillRect(a - S.outline, b + p, p + S.outline * 2, len * p + S.outline);
+      x.fillStyle = '#2f7f2b'; x.fillRect(a, b + p, p, len * p - 4);
+      x.fillStyle = '#4fb23c'; x.fillRect(a + 2, b + p + len * p - 9, p - 4, 5);
+    }
+    // Shine bubbles.
+    x.fillStyle = 'rgba(255,255,255,.85)'; [[L.left + 108, 94], [L.left + 430, 86], [L.left + 780, 98]].forEach(([a, b]) => x.fillRect(a, b, 8, 8));
+    small('EAT. EVOLVE. DESCEND.', W / 2, 250, 5, '#d7f7b4');
+    badge(892, '#2f7f2b', '#0f1f12', '#c8ff8a');
+  },
+
+  bonesoul(img) {
+    scene(img);
+    vignette('rgba(0,4,14,.85)', .38);
+    band(0, 330, 'rgba(4,10,28,.7)', 'rgba(4,10,28,0)');
+    light(540, 470, 260, 'rgba(90,220,255,.28)');
+    light(540, 470, 90, 'rgba(160,240,255,.35)');
+    // Floating soul sparks around the skeleton.
+    for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 60 + Math.random() * 220, s = Math.random() < .3 ? 8 : 4; x.fillStyle = `rgba(140,235,255,${.35 + Math.random() * .6})`; x.fillRect(Math.round(540 + Math.cos(a) * r * 1.3), Math.round(470 + Math.sin(a) * r * .7 - 40), s, s); }
+    const bone = ['#fffaf0', '#f4ead6', '#e9dcc0', '#ddcda9', '#cdbb94', '#b9a67e', '#9f8c66'];
+    const soul = ['#e9feff', '#c4f6ff', '#99ecff', '#6fdcf7', '#4cc5ea', '#34a8d6', '#2689bd'];
+    const L = logo('BONESOUL', W / 2, 92, { px: 13, outline: 9, edge: '#070b1a', shadow: 14, shadowColor: 'rgba(0,0,0,.8)', glow: 'rgba(80,210,255,.55)', glowSize: 46, rowsFor: n => n < 4 ? bone : soul, light: 'rgba(255,255,255,.6)', dark: 'rgba(20,20,50,.35)' });
+    // Cracks in the bone letters.
+    x.fillStyle = '#6e5f45';
+    [[1, 1], [1, 2], [9, 4], [9, 5], [17, 2], [17, 3], [24, 4], [25, 5]].forEach(([col, row]) => { const k = L.t.list.find(q => q.col === col && q.row === row); if (k) { const [a, b] = L.at(k); x.fillRect(a + 4, b + 4, 6, 6); } });
+    small('A VERY SMALL SKELETON,', W / 2, 236, 4, '#bfe9f5'); small('IN A VERY OLD KINGDOM.', W / 2, 274, 4, '#bfe9f5');
+    badge(892, '#34a8d6', '#07101f', '#c4f6ff');
+  },
+
+  harvesthollow(img) {
+    scene(img);
+    // Golden hour.
+    x.save(); x.globalCompositeOperation = 'soft-light'; x.fillStyle = 'rgba(255,170,80,.45)'; x.fillRect(0, 0, W, H); x.restore();
+    light(1000, 60, 700, 'rgba(255,210,120,.35)');
+    vignette('rgba(30,18,6,.7)', .42);
+    // Wooden sign on two ropes.
+    const sw = 780, sh = 360, sl = W / 2 - sw / 2, st = 300;
+    for (const px of [sl + 110, sl + sw - 146]) { x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(px + 10, st + sh, 36, 130); x.fillStyle = '#3b2412'; x.fillRect(px - 4, st + sh - 10, 44, 130); x.fillStyle = '#8a5326'; x.fillRect(px, st + sh - 10, 36, 122); x.fillStyle = '#6b3d1b'; x.fillRect(px + 24, st + sh - 10, 12, 122); }
+    x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(sl + 10, st + 16, sw, sh);
+    x.fillStyle = '#3b2412'; x.fillRect(sl - 8, st - 8, sw + 16, sh + 16);
+    const planks = ['#a8692f', '#9b5f2a', '#a8692f'];
+    planks.forEach((colour, i) => { const y = st + i * sh / 3; x.fillStyle = colour; x.fillRect(sl, y, sw, sh / 3 - 6); x.fillStyle = '#c4823f'; x.fillRect(sl, y, sw, 6); x.fillStyle = '#7d4a20'; if (i < 2) for (let g = 0; g < 7; g++) x.fillRect(sl + 20 + Math.random() * (sw - 120), y + 18 + Math.random() * (sh / 3 - 40), 40 + Math.random() * 80, 4); });
+    x.fillStyle = '#d9c7a0'; [[sl + 18, st + 18], [sl + sw - 26, st + 18], [sl + 18, st + sh - 26], [sl + sw - 26, st + sh - 26]].forEach(([a, b]) => x.fillRect(a, b, 8, 8));
+    const S = { px: 13, outline: 7, edge: '#3a1f0c', shadow: 10, shadowColor: 'rgba(40,20,5,.7)', rows: ['#fff3a8', '#ffe27a', '#ffd055', '#ffbc3f', '#f8a133', '#ec872c', '#d96d26'], light: 'rgba(255,255,255,.55)', dark: 'rgba(120,50,10,.35)' };
+    const L = logo('HARVEST', W / 2, st + 34, S);
+    logo('HOLLOW', W / 2, st + 150, S);
+    small('GROW A NEGLECTED FARM', W / 2, st + 266, 4, '#3a1f0c'); small('INTO A THRIVING ONE.', W / 2, st + 304, 4, '#3a1f0c');
+    // A sprout on the first letter.
+    const k = L.t.list.find(q => q.col === 0 && q.row === 0), [a, b] = L.at(k), P = 11;
+    const sprout = [[2, 0, '#3f8f2c'], [3, 0, '#3f8f2c'], [0, 1, '#5fb83a'], [1, 1, '#5fb83a'], [2, 1, '#3f8f2c'], [4, 1, '#7ed04b'], [5, 1, '#7ed04b'], [1, 2, '#3f8f2c'], [2, 2, '#2f6f22'], [3, 2, '#5fb83a'], [4, 2, '#5fb83a'], [2, 3, '#2f6f22'], [2, 4, '#2f6f22']];
+    for (const [i, j, colour] of sprout) { x.fillStyle = colour; x.fillRect(a + i * P - 6, b - 5 * P + j * P - 4, P, P); }
+    badge(892, '#d96d26', '#2b1a0c', '#ffe27a');
+  },
+};
+
+const game = new URLSearchParams(location.search).get('game');
+const img = new Image();
+img.onload = () => { GAMES[game](img); document.title = 'done'; };
+img.src = 'cover-scenes/' + game + '.png';
+</script>
+</body>
+</html>
