@@ -1,6 +1,6 @@
 # Handoff notes
 
-Last updated 21 December 2026. Use it to continue this work on another PC with Claude Code. This file is public, like the rest of the repo: keep private details out of it.
+Last updated 22 December 2026. Use it to continue this work on another PC with Claude Code. This file is public, like the rest of the repo: keep private details out of it.
 
 ## Start here on the other PC
 
@@ -16,7 +16,7 @@ Last updated 21 December 2026. Use it to continue this work on another PC with C
    If they are already there, run `git pull` in each one.
 2. Open that folder in Claude Code and say: "Read GameLists/HANDOFF.md and continue from there."
 
-On the first PC the folders have other names: `Game Holders Browser` is GameLists, `Monster evolution` is BoneSoul, and `SlimeBound Browser Game` is SlimeBound.
+On the first PC the folders have other names: `Game Holders Browser` is GameLists, `BoneSoul` has the same name, and `SlimeBound Browser Game` is SlimeBound.
 
 ## The projects
 
@@ -35,6 +35,7 @@ On the first PC the folders have other names: `Game Holders Browser` is GameList
 - Rooms with a code and invite link. The host picks and starts the game, and a new host takes over if the host leaves.
 - Starting SlimeBound, BoneSoul or Harvest Hollow from a room puts everyone in the same online match.
 - BoneSoul co-op. The old classic version was removed.
+- BoneSoul 0.6 (all six regions) checked on the first PC on 22 December: every room runs and draws without errors, and old saves still load. A co-op test the same day over the real meeting servers passed: four players with one blocked pair, a shared Old Briar fight, quick rejoins and a new leader. Details are in BoneSoul's `CONTINUE.md`.
 - Fixed: with 3 or more players, only the host saw everyone in the room.
 - Public and private rooms: "Create public room", "Create private room", a "Public rooms" list with Join buttons, and a "Make private / Make public" switch for the host.
 - Fixed: after leaving a room and quickly joining another, players could take up to 50 seconds to find each other.
