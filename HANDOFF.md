@@ -1,6 +1,6 @@
 # Handoff notes
 
-Last updated 22 December 2026. Use it to continue this work on another PC with Claude Code. This file is public, like the rest of the repo: keep private details out of it.
+Last updated 23 December 2026. Use it to continue this work on another PC with Claude Code. This file is public, like the rest of the repo: keep private details out of it.
 
 ## Start here on the other PC
 
@@ -53,6 +53,8 @@ On the first PC the folders have other names: `Game Holders Browser` is GameList
 - BoneSoul instant turning, pushed on 22 December (commit `c429859`, live site checked): skeletons and enemies turn round at once instead of flipping through edge-on, after player feedback.
 - New covers on 22 December: every game on the rack has key art with a pixel logo, its tagline and an "Online co-op, 1-4 players" badge, drawn by `tools/make-cover.html` from the game screenshots in `tools/cover-scenes/`.
 - No GitHub links on the rack (22 December), as the owner asked: players should only see the game pages. The small GitHub link under each game is gone, and the address bar now names a game by its play address instead of its repository. The repositories are still public, so anyone who finds them can read them.
+- **New look for the Game Holder** (23 December): minimalist, light or dark to match the computer. The game covers are the only big colour, the empty holders are gone, Add game is a button at the top, and Play with friends sits under the games until you are in a room, then above them. All colours are at the top of `style.css`.
+- BoneSoul polish round and the Bonecarver's Ordeal, pushed on 23 December (commit `8d2e4f1`, live file checked): a hard platforming area, new platforms, houses and looks for each area, new music, controller support, and a fix for light trails breaking with sound on. 364 rooms. `NET_V` is 7, so everyone in a party must refresh. See BoneSoul's `CONTINUE.md`.
 - Fixed: with 3 or more players, only the host saw everyone in the room.
 - Public and private rooms: "Create public room", "Create private room", a "Public rooms" list with Join buttons, and a "Make private / Make public" switch for the host.
 - Fixed: after leaving a room and quickly joining another, players could take up to 50 seconds to find each other.
@@ -86,7 +88,7 @@ All of this is pushed. Checks passed for public and private rooms, the player li
 - Everything in the public room list comes from strangers. `open-rooms.js` checks it before it is shown; keep that check.
 - After changing `app.js`, `lobby.js`, `open-rooms.js` or `style.css`, raise its `?v=` number in `index.html`. `games.js` is always fetched fresh.
 - After changing anything in BoneSoul's `src/`, run `python3 tools/bundle.py` in that repo.
-- Covers: to make one for a new game, add its screenshot to `tools/cover-scenes/` and a drawing function to `GAMES` in `tools/make-cover.html`, then run the Chrome command written at the top of that file. Keep the logo inside the middle three quarters of the width, because the big first holder crops covers to about a square. After changing a cover, raise its `?v=` in `games.js`.
+- Covers: to make one for a new game, add its screenshot to `tools/cover-scenes/` and a drawing function to `GAMES` in `tools/make-cover.html`, then run the Chrome command written at the top of that file. Covers are shown whole, at 4:3. After changing a cover, raise its `?v=` in `games.js`.
 - To run a page locally, use `python3 -m http.server` in its folder and open the address it prints.
 
 ## Not in the repos

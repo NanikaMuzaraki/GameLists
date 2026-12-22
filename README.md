@@ -1,9 +1,10 @@
 # GameLists
 
-A rack of browser games. Open `index.html`, or visit https://nanikamuzaraki.github.io/GameLists/.
+A page of browser games. Open `index.html`, or visit https://nanikamuzaraki.github.io/GameLists/.
 
 - `games.js`: the game list. Add a game here to show it to everyone.
-- `app.js`: the rack, search, adding games, and the player.
+- `style.css`: the look, light and dark. The colours are at the top.
+- `app.js`: the game list, search, adding games, and the player.
 - `lobby.js`: multiplayer rooms. Talks to `app.js` only through `window.Lobby`.
 - `open-rooms.js`: the list of public rooms.
 - `covers/`: the cover art. `tools/make-cover.html` draws it (not used by the site).

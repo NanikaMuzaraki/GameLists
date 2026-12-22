@@ -1,4 +1,4 @@
-// Permanent games. They fill the holders in this order, starting at holder 1.
+// Permanent games, shown in this order.
 // Games added on the page itself come after these and are saved in that browser.
 // Each entry: { name, about, play, repo, cover, multiplayer, maxPlayers }
 //   play:  address the game runs at (or "" if it can only be viewed on GitHub)

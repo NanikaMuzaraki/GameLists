@@ -17,7 +17,6 @@ const idOf = g => (g.play || g.repo).toLowerCase().replace(/\/+$/, '');   // the
 const artOf = g => (g.repo || g.play).toLowerCase().replace(/\/+$/, '');  // generated cover art keeps its old seed
 const same = (a, b) => idOf(a) === idOf(b) || !!a.play && a.play === b.play;
 const all = () => { const fixed = window.GAMES || []; return [...fixed, ...mine.filter(m => !fixed.some(g => same(g, m)))]; };
-const MIN_HOLDERS = 9, ROW = 4;   // holder 1 is double size, so it takes the room of 4
 
 function say(text, bad = false) { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -43,13 +42,8 @@ function cover(id) {
 function draw() {
   const games = all(), q = $('search').value.trim().toLowerCase();
   $('search').hidden = games.length < 2 && !q;
-  const items = games.map((g, i) => [g, i]).filter(([g]) => `${g.name} ${g.about || ''}`.toLowerCase().includes(q)).map(([g, i]) => filled(g, i + 1));
-  if (q) { if (!items.length) items.push(el('li', 'none', `No games match “${q}”.`)); }
-  else {                          // always whole rows, with at least one holder free
-    const total = Math.max(MIN_HOLDERS, Math.ceil(games.length / ROW) * ROW + 1);
-    for (let n = games.length + 1; n <= total; n++) items.push(vacant(n));
-  }
-  if (!q) items[0].classList.add('feature');
+  const items = games.filter(g => `${g.name} ${g.about || ''}`.toLowerCase().includes(q)).map(tile);
+  if (q && !items.length) items.push(el('li', 'none', `No games match “${q}”.`));
   $('grid').replaceChildren(...items);
 }
 
@@ -60,8 +54,8 @@ function art(g) {
   return i;
 }
 
-function filled(g, n) {
-  const li = el('li', 'holder'), a = el('a', 'game cart'), label = el('span', 'label'), words = el('span', 'words'), slot = el('span', 'slot'), foot = el('div', 'foot');
+function tile(g) {
+  const li = el('li', 'tile'), a = el('a', 'game'), label = el('span', 'label'), words = el('span', 'words'), slot = el('span', 'slot');
   if (g.play) a.href = '#play=' + encodeURIComponent(idOf(g));
   else { a.href = g.repo; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
   a.onclick = e => { if (window.Lobby?.pick(g)) e.preventDefault(); };
@@ -70,22 +64,16 @@ function filled(g, n) {
   words.append(el('span', 'name', g.name), el('span', 'about', g.play ? g.about : 'No play link yet.'));
   label.append(words, el('span', 'play', window.Lobby?.playLabel(g) || (g.play ? 'Play' : 'View on GitHub')));
   a.append(slot, label);
-  foot.append(el('span', 'num', String(n)));
   // No GitHub link under the games on purpose: the owner wants players on the game pages, not in the repositories
+  li.append(a);
   if (mine.includes(g)) {
-    const b = el('button', '', 'Edit'); b.type = 'button'; b.setAttribute('aria-label', 'Edit ' + g.name);
-    b.onclick = () => openEdit(g); foot.append(b);
+    const b = el('button', 'editGame', 'Edit'); b.type = 'button'; b.setAttribute('aria-label', 'Edit ' + g.name);
+    b.onclick = () => openEdit(g); li.append(b);
   }
-  li.append(a, foot); return li;
+  return li;
 }
 
-function vacant(n) {
-  const li = el('li', 'holder vacant'), b = el('button', 'game'), foot = el('div', 'foot');
-  b.type = 'button'; b.setAttribute('aria-label', `Add a game to the next free holder (holder ${n} is empty)`);
-  b.append(el('span', 'plus', 'Add game'));
-  b.onclick = () => { $('link').value = ''; $('addError').textContent = ''; $('adder').showModal(); };
-  foot.append(el('span', 'num', String(n))); li.append(b, foot); return li;
-}
+$('addOpen').onclick = () => { $('link').value = ''; $('addError').textContent = ''; $('adder').showModal(); };
 
 // Turn a pasted link into a game. GitHub repos are looked up to find where the game runs.
 async function resolve(text) {
@@ -117,7 +105,7 @@ $('add').onsubmit = async e => {
   $('addGo').disabled = true; $('addGo').textContent = 'Looking up…'; $('addError').textContent = '';
   try {
     const { game, note } = await resolve($('link').value.trim());
-    if (all().some(g => same(g, game))) throw Error(`${game.name} is already in a holder.`);
+    if (all().some(g => same(g, game))) throw Error(`${game.name} is already on the page.`);
     if ($('adder').open) {        // closed while looking up means cancelled
       mine.push(game); $('search').value = ''; draw(); $('adder').close();
       if (save()) say(`Added ${game.name}. ${note || ''}`);
@@ -139,7 +127,7 @@ $('edit').querySelector('form').onsubmit = e => {
 };
 $('ePlay').oninput = () => $('ePlay').setCustomValidity('');
 $('remove').onclick = () => {
-  if (!confirm(`Remove ${editing.name} from its holder?`)) return;
+  if (!confirm(`Remove ${editing.name}?`)) return;
   mine = mine.filter(g => g !== editing); $('edit').close();
   if (save()) say(`Removed ${editing.name}.`); draw();
 };
@@ -169,7 +157,7 @@ $('restart').onclick = route;
 $('full').onclick = () => $('stage').requestFullscreen?.();
 addEventListener('hashchange', route);
 
-// Title drawn as chunky pixels, with a drop shadow. The text stays available to screen readers.
+// Title drawn as chunky pixels. The text stays available to screen readers.
 function pixelTitle(h1) {
   const text = h1.textContent, NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
   const F = { G: '01110 10001 10000 10111 10001 10001 01110', A: '01110 10001 10001 11111 10001 10001 10001', M: '10001 11011 10101 10101 10001 10001 10001',
@@ -180,14 +168,10 @@ function pixelTitle(h1) {
     if (F[c]) F[c].split(' ').forEach((row, y) => [...row].forEach((on, i) => { if (on === '1') d += `M${x + i} ${y}h1v1h-1z`; }));
     x += F[c] ? 6 : 3;
   }
-  svg.setAttribute('viewBox', `0 0 ${x} 8`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', text); svg.setAttribute('shape-rendering', 'crispEdges');
-  for (const [fill, dx, dy] of [['#3b0912', 1, 1], ['#f5bb3a', 0, 0]]) {
-    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', fill); p.setAttribute('transform', `translate(${dx} ${dy})`); svg.append(p);
-  }
+  svg.setAttribute('viewBox', `0 0 ${x - 1} 7`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', text); svg.setAttribute('shape-rendering', 'crispEdges');
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'currentColor'); svg.append(p);
   h1.replaceChildren(svg);
 }
 pixelTitle(document.querySelector('h1'));
 window.Lobby?.init();
 draw(); route();
-$('grid').classList.add('arrive');          // cartridges slide in once, on opening
-setTimeout(() => $('grid').classList.remove('arrive'), 700);

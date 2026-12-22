@@ -3,20 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f4f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131517" media="(prefers-color-scheme: dark)">
 <title>Game Holder</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <main id="shelf">
   <header>
     <h1>Game Holder</h1>
-    <input id="search" type="search" placeholder="Search games" aria-label="Search games" hidden>
+    <div id="tools">
+      <input id="search" type="search" placeholder="Search" aria-label="Search games" hidden>
+      <button id="addOpen" type="button">Add game</button>
+    </div>
   </header>
+  <p id="status" role="status"></p>
+  <ol id="grid"></ol>
   <section id="lobby" aria-label="Play with friends">
     <div id="roomDoor">
       <h2>Play with friends</h2>
-      <button id="createPublic" type="button" class="primary" title="Anyone can find and join it under Public rooms">Create public room</button>
-      <button id="create" type="button" class="primary" title="Only people with the code or invite link can join">Create private room</button>
+      <button id="createPublic" type="button" title="Anyone can find and join it under Public rooms">Create public room</button>
+      <button id="create" type="button" title="Only people with the code or invite link can join">Create private room</button>
       <form id="joinForm">
         <input id="joinCode" type="text" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
         <button>Join room</button>
@@ -57,8 +64,6 @@
     </div>
     <p id="roomNote" role="status"></p>
   </section>
-  <p id="status" role="status"></p>
-  <ol id="grid"></ol>
 </main>
 
 <section id="player" aria-label="Game player" hidden>
@@ -105,6 +110,6 @@
 <script>document.write('<script src="games.js?t=' + Date.now() + '"><\/script>')</script>
 <script src="open-rooms.js?v=1"></script>
 <script src="lobby.js?v=8"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
