@@ -36,6 +36,7 @@ On the first PC the folders have other names: `Game Holders Browser` is GameList
 - Starting SlimeBound, BoneSoul or Harvest Hollow from a room puts everyone in the same online match.
 - BoneSoul co-op. The old classic version was removed.
 - BoneSoul 0.6 (all six regions) checked on the first PC on 22 December: every room runs and draws without errors, and old saves still load. A co-op test the same day over the real meeting servers passed: four players with one blocked pair, a shared Old Briar fight, quick rejoins and a new leader. Details are in BoneSoul's `CONTINUE.md`.
+- BoneSoul save options, built, tested and pushed on 22 December: download a journey as a file, send it to another computer with a six character code, or copy it as text, also for shared co-op journeys. See BoneSoul's `CONTINUE.md`.
 - Fixed: with 3 or more players, only the host saw everyone in the room.
 - Public and private rooms: "Create public room", "Create private room", a "Public rooms" list with Join buttons, and a "Make private / Make public" switch for the host.
 - Fixed: after leaving a room and quickly joining another, players could take up to 50 seconds to find each other.
