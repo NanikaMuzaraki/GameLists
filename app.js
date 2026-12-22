@@ -13,7 +13,8 @@ function save() {
   catch { say('This browser is blocking storage, so changes will be lost when you close the page.', true); return false; }
 }
 let mine = load(), editing = null;
-const idOf = g => (g.repo || g.play).toLowerCase().replace(/\/+$/, '');
+const idOf = g => (g.play || g.repo).toLowerCase().replace(/\/+$/, '');   // the play address first, so the address bar never shows a repository
+const artOf = g => (g.repo || g.play).toLowerCase().replace(/\/+$/, '');  // generated cover art keeps its old seed
 const same = (a, b) => idOf(a) === idOf(b) || !!a.play && a.play === b.play;
 const all = () => { const fixed = window.GAMES || []; return [...fixed, ...mine.filter(m => !fixed.some(g => same(g, m)))]; };
 const MIN_HOLDERS = 9, ROW = 4;   // holder 1 is double size, so it takes the room of 4
@@ -54,8 +55,8 @@ function draw() {
 
 // A game's cover picture, or generated art when it has none.
 function art(g) {
-  if (!g.cover) return cover(idOf(g));
-  const i = el('img', 'cover'); i.alt = ''; i.src = g.cover; i.onerror = () => i.replaceWith(cover(idOf(g)));
+  if (!g.cover) return cover(artOf(g));
+  const i = el('img', 'cover'); i.alt = ''; i.src = g.cover; i.onerror = () => i.replaceWith(cover(artOf(g)));
   return i;
 }
 
@@ -70,7 +71,7 @@ function filled(g, n) {
   label.append(words, el('span', 'play', window.Lobby?.playLabel(g) || (g.play ? 'Play' : 'View on GitHub')));
   a.append(slot, label);
   foot.append(el('span', 'num', String(n)));
-  if (g.repo) { const r = el('a', '', 'GitHub'); r.href = g.repo; r.target = '_blank'; r.rel = 'noopener noreferrer'; foot.append(r); }
+  // No GitHub link under the games on purpose: the owner wants players on the game pages, not in the repositories
   if (mine.includes(g)) {
     const b = el('button', '', 'Edit'); b.type = 'button'; b.setAttribute('aria-label', 'Edit ' + g.name);
     b.onclick = () => openEdit(g); foot.append(b);

@@ -51,6 +51,7 @@ On the first PC the folders have other names: `Game Holders Browser` is GameList
 - BoneSoul Wardrobe, built, tested and pushed on 22 December: hats, back pieces (scarf, cape, lantern, wings) and eye colours, looks only. Some free, some for Bone Shards, some given by bosses. The outfit is kept per player, not per journey, and friends see it in co-op. See BoneSoul's `CONTINUE.md`.
 - BoneSoul instant turning, pushed on 22 December (commit `c429859`, live site checked): skeletons and enemies turn round at once instead of flipping through edge-on, after player feedback.
 - New covers on 22 December: every game on the rack has key art with a pixel logo, its tagline and an "Online co-op, 1-4 players" badge, drawn by `tools/make-cover.html` from the game screenshots in `tools/cover-scenes/`.
+- No GitHub links on the rack (22 December), as the owner asked: players should only see the game pages. The small GitHub link under each game is gone, and the address bar now names a game by its play address instead of its repository. The repositories are still public, so anyone who finds them can read them.
 - Fixed: with 3 or more players, only the host saw everyone in the room.
 - Public and private rooms: "Create public room", "Create private room", a "Public rooms" list with Join buttons, and a "Make private / Make public" switch for the host.
 - Fixed: after leaving a room and quickly joining another, players could take up to 50 seconds to find each other.
@@ -73,6 +74,7 @@ All of this is pushed. Checks passed for public and private rooms, the player li
 
 ## Technical notes
 
+- A game's id (`idOf` in `app.js`) is its play address, falling back to the repo for games with no play link. Rooms and `#play=` links use it. Generated cover art still uses the repo (`artOf`), so it does not change. Keep `repo` in `games.js`: it is not shown, but games added from a GitHub link need it.
 - Harvest Hollow in a room: the host's own saved farm opens (a new one if there is none), and the others join it. See `fromRoom` in its `src/main.js`.
 - Multiplayer uses Trystero 0.27.0 from `https://esm.sh/trystero@0.27.0`.
 - `use: [scale()]` passes messages through another player when two guests cannot connect directly. Removing it brings back the missing players bug.
