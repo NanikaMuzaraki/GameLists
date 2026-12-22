@@ -57,6 +57,7 @@ On the first PC the folders have other names: `Game Holders Browser` is GameList
 - BoneSoul polish round and the Bonecarver's Ordeal, pushed on 23 December (commit `8d2e4f1`, live file checked): a hard platforming area, new platforms, houses and looks for each area, new music, controller support, and a fix for light trails breaking with sound on. 364 rooms. `NET_V` is 7, so everyone in a party must refresh. See BoneSoul's `CONTINUE.md`.
 - BoneSoul menu picture (23 December): the tombstone now stands in the ground, the menu says Version 1.0, and BoneSoul's cover here is redrawn from it.
 - BoneSoul enemy deaths, pushed on 23 December (commit `e6537c7`): all 46 regular enemies have their own death animation; bosses unchanged. See BoneSoul's `CONTINUE.md`.
+- BoneSoul on phones and tablets, pushed on 23 December (commit `90b6744`): touch buttons and menus that fit, only on touch devices. Here, a game with `phone: true` in `games.js` opens full screen and sideways on a phone, and the player bar becomes small signs. Tested in an emulated phone only, not yet on a real one.
 - Fixed: with 3 or more players, only the host saw everyone in the room.
 - Public and private rooms: "Create public room", "Create private room", a "Public rooms" list with Join buttons, and a "Make private / Make public" switch for the host.
 - Fixed: after leaving a room and quickly joining another, players could take up to 50 seconds to find each other.

@@ -22,6 +22,7 @@ window.GAMES = [
     play: 'https://nanikamuzaraki.github.io/BoneSoul/',
     repo: 'https://github.com/nanikamuzaraki/BoneSoul',
     cover: 'covers/bonesoul-title.png?v=3',
+    phone: true, // has buttons for phones: there it fills the screen and turns sideways
     multiplayer: true,
     maxPlayers: 4,
   },

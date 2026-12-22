@@ -132,6 +132,15 @@ $('remove').onclick = () => {
   if (save()) say(`Removed ${editing.name}.`); draw();
 };
 
+// On a phone the whole page goes full screen, so Back stays in reach. Computers never get here.
+const finger = matchMedia('(pointer: coarse)').matches;
+function fill() {
+  const page = document.documentElement;
+  if (!page.requestFullscreen || document.fullscreenElement) return;
+  Promise.resolve(page.requestFullscreen({ navigationUI: 'hide' })).then(() => screen.orientation?.lock?.('landscape')).catch(() => { /* needs a tap first, or this phone cannot */ });
+}
+if (finger && !document.fullscreenEnabled) $('full').hidden = true;   // iPhones
+
 // Player. The address hash holds the game, so the browser's Back button works too.
 function route() {
   let id = '';
@@ -143,7 +152,8 @@ function route() {
   $('player').hidden = !g; $('shelf').hidden = !!g; $('stage').replaceChildren();
   document.title = g ? `${g.name} – Game Holder` : 'Game Holder';
   window.Lobby?.moved(!!g);
-  if (!g) return;
+  if (!g) { if (finger && document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); return; }
+  if (g.phone && finger) fill();
   const address = window.Lobby?.address(g) || g.play;
   $('playing').textContent = g.name; $('newtab').href = address;
   const f = el('iframe'); f.title = g.name;
@@ -154,7 +164,7 @@ function route() {
   $('stage').append(f);
 }
 $('restart').onclick = route;
-$('full').onclick = () => $('stage').requestFullscreen?.();
+$('full').onclick = () => !finger ? $('stage').requestFullscreen?.() : document.fullscreenElement ? document.exitFullscreen() : fill();
 addEventListener('hashchange', route);
 
 // Title drawn as chunky pixels. The text stays available to screen readers.
