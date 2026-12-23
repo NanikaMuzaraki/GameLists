@@ -149,13 +149,14 @@ function route() {
   if (g && window.Lobby?.blocks(g)) {   // in a room, only the match the host started may open
     history.replaceState(null, '', location.pathname + location.search); return route();
   }
-  $('player').hidden = !g; $('shelf').hidden = !!g; $('stage').replaceChildren();
+  $('player').hidden = !g; $('shelf').hidden = !!g; $('stage').replaceChildren(); cloudTip(false);
   document.title = g ? `${g.name} – Game Holder` : 'Game Holder';
   window.Lobby?.moved(!!g);
   if (!g) { if (finger && document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); return; }
   if (g.phone && finger) fill();
   const address = window.Lobby?.address(g) || g.play;
   $('playing').textContent = g.name; $('newtab').href = address;
+  $('cloud').hidden = !g.cloud; $('cloud').textContent = g.cloud ? `Cloud save: create a ${g.name} account` : ''; $('cloudText').textContent = g.cloud || '';
   const f = el('iframe'); f.title = g.name;
   // Games can run and save progress, but cannot redirect this page.
   f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-modals allow-downloads');
@@ -163,6 +164,11 @@ function route() {
   f.onload = () => f.focus();
   $('stage').append(f);
 }
+// The Cloud save card, for games that keep saves online.
+function cloudTip(open) { $('cloudTip').hidden = !open; $('cloud').setAttribute('aria-expanded', open); if (open) $('cloudOk').focus(); }
+$('cloud').onclick = () => cloudTip($('cloudTip').hidden);
+$('cloudOk').onclick = () => { cloudTip(false); $('stage').querySelector('iframe')?.focus(); };
+$('cloudTip').onkeydown = e => { if (e.key === 'Escape') $('cloudOk').click(); };
 $('restart').onclick = route;
 $('full').onclick = () => !finger ? $('stage').requestFullscreen?.() : document.fullscreenElement ? document.exitFullscreen() : fill();
 addEventListener('hashchange', route);

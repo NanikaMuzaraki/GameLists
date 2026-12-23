@@ -6,6 +6,7 @@
 //   cover: picture in the covers folder, 4:3 (optional; without one, pixel art is generated)
 //   multiplayer: true only if the game itself supports online play (see README.md)
 //   maxPlayers: the most players the game allows online (optional)
+//   cloud: how to make an account for cloud saves inside the game (optional; shows a Cloud save button above it)
 window.GAMES = [
   {
     name: 'SlimeBound',
@@ -25,6 +26,7 @@ window.GAMES = [
     phone: true, // has buttons for phones: there it fills the screen and turns sideways
     multiplayer: true,
     maxPlayers: 4,
+    cloud: 'BoneSoul can keep your journeys online, so you can carry on from any computer. Create a free BoneSoul account in the game: open Load game, then Cloud saves, or the Cloud tab in the pause menu. The account is for BoneSoul only. You only need a username and a password, no email. Write your password down: it cannot be reset.',
   },
   {
     name: 'Harvest Hollow',

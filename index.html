@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f3f4f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131517" media="(prefers-color-scheme: dark)">
 <title>Game Holder</title>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main id="shelf">
@@ -71,10 +71,16 @@
     <a id="back" class="btn" href="#">Back to games</a>
     <strong id="playing"></strong>
     <span id="playNote"></span>
+    <button id="cloud" type="button" aria-expanded="false" aria-controls="cloudTip" hidden>Cloud save</button>
     <a id="newtab" class="btn" target="_blank" rel="noopener noreferrer">Game not loading? Open in new tab</a>
     <button id="restart" type="button">Restart</button>
     <button id="full" type="button">Full screen</button>
   </nav>
+  <div id="cloudTip" role="dialog" aria-label="Cloud save" hidden>
+    <h2>Cloud save</h2>
+    <p id="cloudText"></p>
+    <button id="cloudOk" type="button" class="primary">Got it</button>
+  </div>
   <div id="stage"></div>
 </section>
 
@@ -110,6 +116,6 @@
 <script>document.write('<script src="games.js?t=' + Date.now() + '"><\/script>')</script>
 <script src="open-rooms.js?v=1"></script>
 <script src="lobby.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

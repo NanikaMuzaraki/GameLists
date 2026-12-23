@@ -58,6 +58,7 @@ On the first PC the folders have other names: `Game Holders Browser` is GameList
 - BoneSoul menu picture (23 December): the tombstone now stands in the ground, the menu says Version 1.0, and BoneSoul's cover here is redrawn from it.
 - BoneSoul enemy deaths, pushed on 23 December (commit `e6537c7`): all 46 regular enemies have their own death animation; bosses unchanged. See BoneSoul's `CONTINUE.md`.
 - BoneSoul on phones and tablets, pushed on 23 December (commit `90b6744`): touch buttons and menus that fit, only on touch devices. Here, a game with `phone: true` in `games.js` opens full screen and sideways on a phone, and the player bar becomes small signs. Tested in an emulated phone only, not yet on a real one.
+- Cloud save button in the player bar, pushed on 23 December: while BoneSoul is open, "Cloud save: create a BoneSoul account" (a cloud sign on phones) opens a card that explains where to make the account in the game, and that it is for BoneSoul only. It only points the way: signing in still happens inside the game. Any game can get the button by adding `cloud: '...'` to its entry in `games.js`. Tested in headless Chrome on desktop, an upright phone and a sideways phone.
 - Fixed: with 3 or more players, only the host saw everyone in the room.
 - Public and private rooms: "Create public room", "Create private room", a "Public rooms" list with Join buttons, and a "Make private / Make public" switch for the host.
 - Fixed: after leaving a room and quickly joining another, players could take up to 50 seconds to find each other.
